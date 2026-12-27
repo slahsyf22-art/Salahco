@@ -221,10 +221,10 @@
     clearMessage('authMessage');
   }
   function normalizeEgyptPhone(value) {
-    let phone = String(value || '').replace(/[\\s().-]/g, '');
+    let phone = String(value || '').replace(/[\s().-]/g, '');
     if (/^01[0125][0-9]{8}$/.test(phone)) phone = '+2' + phone;
     else if (/^201[0125][0-9]{8}$/.test(phone)) phone = '+' + phone;
-    if (!/^\\+201[0125][0-9]{8}$/.test(phone)) throw new Error('اكتب رقم هاتف مصري صحيحًا يبدأ بـ +20 أو 01.');
+    if (!/^\+201[0125][0-9]{8}$/.test(phone)) throw new Error('اكتب رقم هاتف مصري صحيحًا يبدأ بـ +20 أو 01.');
     return phone;
   }
   function setLoading(button, loading, label) {
