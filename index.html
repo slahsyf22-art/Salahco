@@ -217,6 +217,7 @@
     $('otpCode').required = false;
     $('authSubmit').textContent = 'إرسال رمز التحقق';
     $('phone').disabled = false;
+    $('otpCode').value = '';
     clearMessage('authMessage');
   }
   function normalizeEgyptPhone(value) {
@@ -302,9 +303,9 @@
     $('headerAuth').textContent = signedIn ? 'حسابي' : 'حساب العميل';
     if (signedIn) {
       const meta = currentUser.user_metadata || {};
-      $('userName').textContent = meta.full_name || currentUser.email || 'بك';
+      $('userName').textContent = meta.full_name || currentUser.phone || currentUser.email || 'بك';
       $('customerName').value = meta.full_name || '';
-      $('customerPhone').value = meta.phone || '';
+      $('customerPhone').value = meta.phone || currentUser.phone || '';
       loadMyRequests(currentUser.id);
       loadAdminAccess(currentUser.id);
     } else {
