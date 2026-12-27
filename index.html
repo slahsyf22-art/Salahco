@@ -93,7 +93,7 @@
 
     /* SALAHCO OS phone-first authentication */
     .auth-premium{position:relative;overflow:hidden;border:1px solid #d9b35455;background:radial-gradient(ellipse at 90% 0%,#b8892b1c,transparent 38%),linear-gradient(145deg,#10242b,#071116 75%);box-shadow:0 25px 75px #0008,inset 0 1px 0 #ffffff12}
-    .auth-brandline{display:flex;align-items:center;gap:12px;margin-bottom:20px}.auth-brandline strong{display:block;color:var(--gold-light);letter-spacing:2px;font-size:15px}.auth-brandline small{display:block;color:var(--muted);font-size:11px}.auth-mark{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe49a,#b77d21);color:#111;font-weight:900;font-size:25px;box-shadow:0 8px 30px #dba63c35}.field-help{font-size:11px;color:#9eb2b6;line-height:1.7}.auth-premium .field input{text-align:right;border-color:#9b793b55;background:#071219}.auth-premium #phone,.auth-premium #otpCode{direction:ltr;text-align:left;font-size:17px;letter-spacing:.5px}.auth-premium #otpCode{letter-spacing:8px;font-size:22px;text-align:center}.legacy-access{margin-top:17px;text-align:center}.legacy-access button{border:0;background:none;color:#c7b27e;text-decoration:underline;text-underline-offset:4px;font:inherit;font-size:12px;cursor:pointer}.legacy-form{margin-top:16px;padding-top:15px;border-top:1px solid #ffffff18}.legacy-form .button{width:100%}
+    .auth-brandline{display:flex;align-items:center;gap:12px;margin-bottom:20px}.auth-brandline strong{display:block;color:var(--gold-light);letter-spacing:2px;font-size:15px}.auth-brandline small{display:block;color:var(--muted);font-size:11px}.auth-mark{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe49a,#b77d21);color:#111;font-weight:900;font-size:25px;box-shadow:0 8px 30px #dba63c35}.field-help{font-size:11px;color:#9eb2b6;line-height:1.7}.auth-premium .field input{text-align:right;border-color:#9b793b55;background:#071219}.auth-premium #email,.auth-premium #password,.auth-premium #fullName,.auth-premium #confirmPassword{direction:ltr;text-align:left;font-size:16px}.auth-premium .auth-help{font-size:11px;color:#9eb2b6;line-height:1.7}.auth-premium #otpCode{letter-spacing:8px;font-size:22px;text-align:center}.legacy-access{margin-top:17px;text-align:center}.legacy-access button{border:0;background:none;color:#c7b27e;text-decoration:underline;text-underline-offset:4px;font:inherit;font-size:12px;cursor:pointer}.legacy-form{margin-top:16px;padding-top:15px;border-top:1px solid #ffffff18}.legacy-form .button{width:100%}
     .service-card{position:relative;overflow:hidden;min-height:205px;padding:21px;background:radial-gradient(circle at 100% 0%,#d6ad4b14,transparent 40%),linear-gradient(145deg,#122a32,#09151b 78%);border-color:#b9944938;box-shadow:inset 0 1px 0 #ffffff0a,0 14px 35px #0003}
     .service-card:before{content:"";position:absolute;inset:auto -30px -65px auto;width:145px;height:145px;border-radius:50%;border:1px solid #d9b35418;box-shadow:0 0 0 18px #d9b35406,0 0 0 38px #d9b35404;pointer-events:none}
     .service-card h3{color:#f7e6bc;font-size:17px}.service-card p{line-height:1.9}.service-icon{width:52px;height:52px;border-radius:17px;background:linear-gradient(145deg,#d8ae4a22,#00d58a10);border-color:#d9b35455;color:#ffe09a;box-shadow:inset 0 1px 0 #ffffff18,0 8px 22px #0004}
@@ -135,18 +135,19 @@
         <div class="tabs" role="tablist" aria-label="الدخول أو إنشاء حساب"><button class="tab active" id="loginTab" type="button" role="tab" aria-selected="true">تسجيل الدخول</button><button class="tab" id="signupTab" type="button" role="tab" aria-selected="false">حساب جديد</button></div>
         <form id="authForm">
           <div id="nameField" class="field hidden"><label for="fullName">الاسم بالكامل</label><input id="fullName" autocomplete="name" placeholder="اكتب اسمك بالكامل" /></div>
-          <div id="phoneField" class="field"><label for="phone">رقم الهاتف</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="+20 1XXXXXXXXX" required /><small class="field-help">اكتب رقمك المصري، وسنرسل لك رمز تحقق برسالة SMS.</small></div>
-          <div id="otpField" class="field hidden"><label for="otpCode">رمز التحقق</label><input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" dir="ltr" placeholder="••••••" /><small class="field-help">أدخل الرمز المكوّن من 6 أرقام الذي وصلك على هاتفك.</small></div>
-          <div class="actions"><button class="button primary" id="authSubmit" type="submit">إرسال رمز التحقق</button><button class="button secondary hidden" id="resendOtp" type="button">إعادة إرسال الرمز</button></div>
+          <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" inputmode="email" dir="ltr" placeholder="name@example.com" required /></div>
+          <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" minlength="8" autocomplete="current-password" dir="ltr" placeholder="8 أحرف على الأقل" required /><small class="auth-help">استخدم كلمة مرور قوية لا تقل عن 8 أحرف.</small></div>
+          <div id="confirmPasswordField" class="field hidden"><label for="confirmPassword">تأكيد كلمة المرور</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" dir="ltr" placeholder="أعد كتابة كلمة المرور" /></div>
+          <div class="actions"><button class="button primary" id="authSubmit" type="submit">تسجيل الدخول</button></div>
         </form>
-        <div class="legacy-access"><button id="legacyToggle" type="button">لديك حساب قديم؟ الدخول بالبريد مؤقتًا</button></div>
-        <form id="legacyAuthForm" class="legacy-form hidden">
-          <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" inputmode="email" dir="ltr" /></div>
-          <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" minlength="6" autocomplete="current-password" dir="ltr" /></div>
-          <button class="button secondary" id="legacySubmit" type="submit">الدخول للحساب الحالي</button>
+        <div class="legacy-access"><button id="forgotPassword" type="button">نسيت كلمة المرور؟</button></div>
+        <form id="recoveryForm" class="legacy-form hidden">
+          <div class="field"><label for="newPassword">كلمة المرور الجديدة</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" dir="ltr" required /></div>
+          <div class="field"><label for="newPasswordConfirm">تأكيد كلمة المرور الجديدة</label><input id="newPasswordConfirm" type="password" minlength="8" autocomplete="new-password" dir="ltr" required /></div>
+          <button class="button secondary" id="recoverySubmit" type="submit">حفظ كلمة المرور الجديدة</button>
         </form>
       </div>
-      <div id="signedIn" class="hidden"><div class="signed-line"><div>مرحبًا، <strong id="userName">بك</strong></div><button class="button secondary" id="logout" type="button">تسجيل الخروج</button></div></div>
+      <div id="signedIn"/ class="hidden"><div class="signed-line"><div>مرحبًا، <strong id="userName">بك</strong></div><button class="button secondary" id="logout" type="button">تسجيل الخروج</button></div></div>
       <div id="authMessage" class="message" role="status" aria-live="polite"></div>
     </div>
   </div></section>
@@ -200,32 +201,22 @@
     el.textContent = '';
     el.className = 'message';
   }
-  let authStep = 'phone';
+  let authMode = 'login';
   function setMode(next) {
-    mode = next;
-    authStep = 'phone';
-    $('loginTab').classList.toggle('active', mode === 'login');
-    $('signupTab').classList.toggle('active', mode === 'signup');
-    $('loginTab').setAttribute('aria-selected', String(mode === 'login'));
-    $('signupTab').setAttribute('aria-selected', String(mode === 'signup'));
-    $('nameField').classList.toggle('hidden', mode !== 'signup');
-    $('phoneField').classList.remove('hidden');
-    $('otpField').classList.add('hidden');
-    $('resendOtp').classList.add('hidden');
-    $('fullName').required = mode === 'signup';
-    $('phone').required = true;
-    $('otpCode').required = false;
-    $('authSubmit').textContent = 'إرسال رمز التحقق';
-    $('phone').disabled = false;
-    $('otpCode').value = '';
+    authMode = next;
+    $('loginTab').classList.toggle('active', authMode === 'login');
+    $('signupTab').classList.toggle('active', authMode === 'signup');
+    $('loginTab').setAttribute('aria-selected', String(authMode === 'login'));
+    $('signupTab').setAttribute('aria-selected', String(authMode === 'signup'));
+    $('nameField').classList.toggle('hidden', authMode !== 'signup');
+    $('confirmPasswordField').classList.toggle('hidden', authMode !== 'signup');
+    $('fullName').required = authMode === 'signup';
+    $('confirmPassword').required = authMode === 'signup';
+    $('password').autocomplete = authMode === 'signup' ? 'new-password' : 'current-password';
+    $('authSubmit').textContent = authMode === 'signup' ? 'إنشاء الحساب' : 'تسجيل الدخول';
+    $('authForm').classList.remove('hidden');
+    $('recoveryForm').classList.add('hidden');
     clearMessage('authMessage');
-  }
-  function normalizeEgyptPhone(value) {
-    let phone = String(value || '').replace(/[\s().-]/g, '');
-    if (/^01[0125][0-9]{8}$/.test(phone)) phone = '+2' + phone;
-    else if (/^201[0125][0-9]{8}$/.test(phone)) phone = '+' + phone;
-    if (!/^\+201[0125][0-9]{8}$/.test(phone)) throw new Error('اكتب رقم هاتف مصري صحيحًا يبدأ بـ +20 أو 01.');
-    return phone;
   }
   function setLoading(button, loading, label) {
     button.disabled = loading;
@@ -253,10 +244,36 @@
   }
   $('loginTab').addEventListener('click', () => setMode('login'));
   $('signupTab').addEventListener('click', () => setMode('signup'));
-  $('legacyToggle').addEventListener('click', () => {
-    $('legacyAuthForm').classList.toggle('hidden');
-    $('legacyToggle').textContent = $('legacyAuthForm').classList.contains('hidden')
-      ? 'لديك حساب قديم؟ الدخول بالبريد مؤقتًا' : 'إخفاء الدخول القديم';
+  $('forgotPassword').addEventListener('click', async () => {
+    const email = $('email').value.trim();
+    if (!email) { showMessage('authMessage', 'اكتب بريدك الإلكتروني أولًا، ثم اضغط نسيت كلمة المرور.', 'info'); $('email').focus(); return; }
+    const button = $('forgotPassword');
+    setLoading(button, true, 'جارٍ إرسال رابط الاستعادة...');
+    try {
+      const {error} = await client.auth.resetPasswordForEmail(email, {redirectTo: window.location.origin});
+      if (error) throw error;
+      showMessage('authMessage', 'إذا كان البريد مسجلًا، فسيصلك رابط آمن لإعادة تعيين كلمة المرور. راجع صندوق الوارد والرسائل غير المرغوب فيها.', 'ok');
+    } catch (error) {
+      showMessage('authMessage', error.message || 'تعذر إرسال رابط الاستعادة. حاول مرة أخرى.', 'err');
+    } finally { setLoading(button, false); }
+  });
+  $('recoveryForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const password = $('newPassword').value;
+    if (password.length < 8 || password !== $('newPasswordConfirm').value) {
+      showMessage('authMessage', 'تأكد من أن كلمة المرور 8 أحرف على الأقل وأن الحقلين متطابقان.', 'err'); return;
+    }
+    const button = $('recoverySubmit');
+    setLoading(button, true, 'جارٍ حفظ كلمة المرور...');
+    try {
+      const {error} = await client.auth.updateUser({password});
+      if (error) throw error;
+      $('recoveryForm').classList.add('hidden');
+      $('authForm').classList.remove('hidden');
+      showMessage('authMessage', 'تم تحديث كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.', 'ok');
+    } catch (error) {
+      showMessage('authMessage', error.message || 'تعذر تحديث كلمة المرور.', 'err');
+    } finally { setLoading(button, false); }
   });
   $('headerAuth').addEventListener('click', () => $('account').scrollIntoView({behavior: 'smooth'}));
   $('year').textContent = new Date().getFullYear();
@@ -442,77 +459,38 @@
     event.preventDefault();
     clearMessage('authMessage');
     const submit = $('authSubmit');
-    setLoading(submit, true, authStep === 'phone' ? 'جارٍ إرسال الرمز...' : 'جارٍ التحقق...');
+    setLoading(submit, true, authMode === 'signup' ? 'جارٍ إنشاء الحساب...' : 'جارٍ تسجيل الدخول...');
     try {
-      if (authStep === 'phone') {
-        const phone = normalizeEgyptPhone($('phone').value);
+      const email = $('email').value.trim().toLowerCase();
+      const password = $('password').value;
+      if (!email) throw new Error('اكتب بريدك الإلكتروني.');
+      if (password.length < 8) throw new Error('كلمة المرور يجب ألا تقل عن 8 أحرف.');
+      if (authMode === 'signup') {
         const full_name = $('fullName').value.trim();
-        if (mode === 'signup' && !full_name) throw new Error('اكتب اسمك بالكامل لإكمال إنشاء الحساب.');
-        const {error} = await client.auth.signInWithOtp({
-          phone,
-          options: { shouldCreateUser: mode === 'signup', data: { full_name, phone } }
+        if (!full_name) throw new Error('اكتب اسمك بالكامل لإكمال إنشاء الحساب.');
+        if (password !== $('confirmPassword').value) throw new Error('كلمتا المرور غير متطابقتين.');
+        const {data, error} = await client.auth.signUp({
+          email, password,
+          options: { emailRedirectTo: window.location.origin, data: { full_name } }
         });
         if (error) throw error;
-        $('phone').value = phone;
-        $('phone').disabled = true;
-        $('phoneField').classList.add('hidden');
-        $('nameField').classList.add('hidden');
-        $('otpField').classList.remove('hidden');
-        $('otpCode').required = true;
-        $('resendOtp').classList.remove('hidden');
-        authStep = 'otp';
-        submit.textContent = 'تأكيد الرمز والدخول';
-        showMessage('authMessage', 'تم طلب رمز التحقق. أدخل الرمز المرسل إلى هاتفك.', 'info');
+        if (data.session && data.user) {
+          setSignedIn(data.user);
+          showMessage('authMessage', 'تم إنشاء حسابك وتسجيل الدخول بنجاح.', 'ok');
+        } else {
+          showMessage('authMessage', 'تم إنشاء الحساب. افتح رسالة التأكيد التي أرسلناها إلى بريدك الإلكتروني لتفعيل الحساب.', 'ok');
+          setMode('login');
+        }
       } else {
-        const phone = normalizeEgyptPhone($('phone').value);
-        const token = $('otpCode').value.trim();
-        if (!/^[0-9]{6}$/.test(token)) throw new Error('أدخل رمز التحقق المكوّن من 6 أرقام.');
-        const {data, error} = await client.auth.verifyOtp({phone, token, type: 'sms'});
+        const {data, error} = await client.auth.signInWithPassword({email, password});
         if (error) throw error;
         setSignedIn(data.user);
-        showMessage('authMessage', 'تم التحقق من رقم الهاتف وتسجيل الدخول بنجاح.', 'ok');
+        showMessage('authMessage', 'مرحبًا بك في صلاحكو. تم تسجيل الدخول بنجاح.', 'ok');
       }
     } catch (error) {
-      const message = error.message || 'تعذر إكمال التحقق. حاول مرة أخرى.';
-      const providerHint = /sms|phone|provider|twilio|not enabled|disabled/i.test(message)
-        ? ' يلزم تفعيل مزود رسائل SMS وإعداداته في Supabase قبل استقبال رموز الدخول.'
-        : '';
-      showMessage('authMessage', message + providerHint, 'err');
-    } finally {
-      setLoading(submit, false);
-      if (authStep === 'otp') submit.textContent = 'تأكيد الرمز والدخول';
-    }
-  });
-  $('resendOtp').addEventListener('click', async () => {
-    const button = $('resendOtp');
-    setLoading(button, true, 'جارٍ إعادة الإرسال...');
-    try {
-      const phone = normalizeEgyptPhone($('phone').value);
-      const {error} = await client.auth.signInWithOtp({phone, options: {shouldCreateUser: mode === 'signup'}});
-      if (error) throw error;
-      showMessage('authMessage', 'تم طلب إرسال رمز جديد.', 'info');
-    } catch (error) {
-      showMessage('authMessage', error.message || 'تعذر إعادة إرسال الرمز.', 'err');
-    } finally { setLoading(button, false); }
-  });
-  $('legacyAuthForm').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const submit = $('legacySubmit');
-    clearMessage('authMessage');
-    setLoading(submit, true, 'جارٍ الدخول...');
-    try {
-      const {data, error} = await client.auth.signInWithPassword({
-        email: $('email').value.trim(),
-        password: $('password').value
-      });
-      if (error) throw error;
-      setSignedIn(data.user);
-      showMessage('authMessage', 'تم الدخول للحساب الحالي. سنبقي هذا المسار مؤقتًا لحماية الحسابات القديمة حتى ربط أرقامها.', 'ok');
-    } catch (error) {
-      showMessage('authMessage', error.message || 'تعذر الدخول للحساب الحالي.', 'err');
+      showMessage('authMessage', error.message || 'تعذر إكمال العملية. حاول مرة أخرى.', 'err');
     } finally { setLoading(submit, false); }
   });
-
   $('logout').addEventListener('click', async () => {
     const button = $('logout');
     setLoading(button, true, 'جارٍ تسجيل الخروج...');
@@ -522,13 +500,9 @@
       setSignedIn(null);
       showMessage('authMessage', 'تم تسجيل الخروج.', 'ok');
       setMode('login');
-      $('phone').disabled = false;
-      $('otpCode').value = '';
-      $('otpCode').required = false;
-      $('phoneField').classList.remove('hidden');
-      $('otpField').classList.add('hidden');
-      $('resendOtp').classList.add('hidden');
-      $('authSubmit').textContent = 'إرسال رمز التحقق';
+      $('email').value = '';
+      $('password').value = '';
+      $('confirmPassword').value = '';
     } catch (error) {
       showMessage('authMessage', error.message || 'تعذر تسجيل الخروج. حاول مرة أخرى.', 'err');
     } finally {
@@ -597,9 +571,18 @@
   });
 
 
-  client.auth.onAuthStateChange((_event, session) => {
+  client.auth.onAuthStateChange((event, session) => {
     setSignedIn(session?.user || null);
+    if (event === 'PASSWORD_RECOVERY') {
+      $('authForm').classList.add('hidden');
+      $('recoveryForm').classList.remove('hidden');
+      showMessage('authMessage', 'أنشئ كلمة مرور جديدة لحسابك.', 'info');
+    }
   });
+  if (window.location.hash.includes('type=recovery')) {
+    $('authForm').classList.add('hidden');
+    $('recoveryForm').classList.remove('hidden');
+  }
   loadServices();
   refreshSession();
 })();
