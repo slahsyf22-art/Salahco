@@ -96,7 +96,11 @@ function friendly(e){console.error(e);const m=String(e?.message||'');
  if(/fetch|network/i.test(m))return 'تأكد من اتصال الإنترنت.';
  return 'تعذر إكمال العملية. حاول مرة أخرى.'}
 const must=r=>{if(r.error)throw r.error;return r.data};
-const contact='<h2>اتصل بنا</h2><a class="call" href="tel:01202028263">01202028263</a><a class="call" href="tel:01222625887">01222625887</a>';
+const WA='201202028263';
+const wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
+const waOrder=o=>wa(['طلب جديد من موقع صلاحكو','الخدمة: '+sname(o.service_id),'المطلوب: '+o.problem_description,'الاسم: '+o.customer_name,'الموبايل: '+o.customer_phone,'العنوان: '+o.address].join('\n'));
+const waBtn=(href,label)=>`<a class="btn" style="background:#25D366;color:#04210f" href="${esc(href)}">${label}</a>`;
+const contact='<h2>اتصل بنا</h2>'+waBtn('https://wa.me/201202028263','💬 كلمنا على واتساب')+'<a class="call" href="tel:01202028263">01202028263</a><a class="call" href="tel:01222625887">01222625887</a>';
 const welcome=()=>`<section class="splash"><div class="orb"><img id="slogo" src="logo.jpg" alt="شعار صلاحكو"></div><h1>Salah<span>Co</span></h1><p class="slog">أمان وثقة</p><p>كاميرات · دش · شاشات · أجهزة · كهرباء · سباكة</p><h2>أهلًا بيك.. أنت مين؟</h2><a class="pick gold" href="#home"><b>👤 أنا عميل</b><span>محتاج خدمة</span></a><a class="pick" href="#tech"><b>🛠️ أنا فني</b><span>داخل أشوف مهامي</span></a></section>`;
 const home=()=>`<section class="hero"><div class="pic" role="img" aria-label="فنار الإسكندرية"></div><div class="in"><h1>أمانك واتصالك وراحتك<em>حلولها عندنا</em></h1><div class="mute">حلول تثق فيها · الإسكندرية</div></div></section><h2>أقسام الخدمات</h2>${services.length?`<div class="grid">${services.map((s,i)=>`<a class="svc" href="#s${i}">${icon(kind(s.name)[1])}${esc(s.name)}</a>`).join('')}</div>`:none(servicesError?'تعذر تحميل الخدمات. أعد تحميل الصفحة.':'جارٍ تحميل الخدمات...')}<h2>مناطقنا</h2><div class="chips">${['ميامي (الفرع الرئيسي)','محمد نجيب','جليم','رشدي','سموحة','قريبًا: كامب شيزار'].map(a=>`<span>${a}</span>`).join('')}</div>${contact}`;
 function category(i){const s=services[i];return `<a class="mute" href="#home">→ كل الأقسام</a><div class="card" style="text-align:center"><div class="svc" style="border:0;background:none">${icon(kind(s.name)[1])}</div><h2 style="margin:0">${esc(s.name)}</h2><p class="mute">${esc(s.description)}</p>${s.base_price!=null?`<p>يبدأ من ${esc(s.base_price)} ج.م</p>`:''}</div>${kind(s.name)[2].map((n,j)=>`<a class="card row" href="#s${i}-${j}"><b>${n}</b><span class="pill">اطلب</span></a>`).join('')}`}
@@ -112,7 +116,7 @@ const sname=id=>services.find(s=>s.id===id)?.name||'خدمة';
 const head=o=>`<div class="row"><b>${esc(sname(o.service_id))}</b><span class="pill">${ST[o.status]||esc(o.status)}</span></div><div class="mute">${esc(o.address)}<br>${esc(o.problem_description)}</div>`;
 const price=o=>o.final_price!=null?`<div>السعر النهائي: ${esc(o.final_price)} ج.م</div>`:o.estimated_price!=null?`<div>السعر المبدئي: ${esc(o.estimated_price)} ج.م</div>`:'';
 const requests=()=>db.from('service_requests').select('*').order('created_at',{ascending:false});
-async function client(){const l=must(await requests().eq('customer_id',user.id));return `<h2>طلباتي</h2>${l.map(o=>`<div class="card">${head(o)}${price(o)}</div>`).join('')||none('لا توجد طلبات بعد.')}<a class="btn" href="#home">طلب خدمة جديدة</a>${user.is_anonymous?'<p class="mute">أنت داخل كزائر: طلباتك ظاهرة على المتصفح ده بس.</p><button class="btn o" data-a="out">إنهاء وضع الزائر</button>':out}`}
+async function client(){const l=must(await requests().eq('customer_id',user.id));return `<h2>طلباتي</h2>${l.map(o=>`<div class="card">${head(o)}${price(o)}${o.status==='pending'?waBtn(waOrder(o),'إرسال الطلب على واتساب'):''}</div>`).join('')||none('لا توجد طلبات بعد.')}<div id="msg" class="msg" role="alert"></div><a class="btn" href="#home">طلب خدمة جديدة</a>${user.is_anonymous?'<p class="mute">أنت داخل كزائر: طلباتك ظاهرة على المتصفح ده بس.</p><button class="btn o" data-a="out">إنهاء وضع الزائر</button>':out}`}
 async function tech(){const me=must(await db.from('technicians').select('id').eq('profile_id',user.id));
  if(!me.length)return none('حسابك لم يُعتمد كفني بعد. تواصل مع الإدارة.')+contact+out;
  const l=must(await requests().eq('technician_id',me[0].id));
@@ -160,8 +164,9 @@ async function submit(f){
   if(!user&&(await external()).anonymous_users){const d=must(await db.auth.signInAnonymously({options:{data:{full_name:row.customer_name,phone:row.customer_phone}}}));await setUser(d.user)}
   if(!user){flash='سجّل الدخول لتأكيد طلبك. بياناتك محفوظة.';return go('client')}
   const sub=kind(s.name)[2][f.dataset.j];
-  must(await db.from('service_requests').insert({...row,customer_id:user.id,problem_description:note?sub+' - '+note:sub}));
-  keep(null);return go('client')}
+  const desc=note?sub+' - '+note:sub;
+  must(await db.from('service_requests').insert({...row,customer_id:user.id,problem_description:desc}));
+  keep(null);flash='طلبك اتسجل. ابعت رسالة الواتساب عشان نأكده معاك.';go('client');location.href=waOrder({...row,problem_description:desc});return}
  if(f.id==='addt'){const id=$('np').value;if(!id)return say('اختر حسابًا.');
   must(await db.from('technicians').insert({profile_id:id,specialty:$('sp').value.trim()||null}));return render()}
  if(f.id==='reset'){if($('pw').value.length<6)return say('6 أحرف على الأقل.');must(await db.auth.updateUser({password:$('pw').value}));recovery=false;return go('client')}}
