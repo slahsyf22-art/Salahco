@@ -16,6 +16,56 @@
     @media(max-width:620px){html{scroll-padding-top:78px}.wrap{width:min(100% - 30px,540px)}.nav{min-height:66px}.nav-link{display:none}.brand-mark{width:40px;height:40px}.brand-name{font-size:18px}.nav-actions .button{min-height:42px;padding:8px 13px;font-size:13px}.hero{grid-template-columns:1fr;padding:48px 0 28px;gap:5px;min-height:auto}.hero-copy>p{font-size:15px}.hero-art{min-height:265px}.orbit{width:260px}.orbit-logo{width:112px;height:112px;border-radius:32px;font-size:45px}.chip-one{right:-2%;top:8%}.chip-two{left:-3%;bottom:8%}.float-chip{padding:8px 11px;font-size:11px}.hero:after{font-size:280px;top:130px}.section{padding:30px 0}.section-title{align-items:start;flex-direction:column;gap:5px}.focus-grid{gap:10px}.focus-card{padding:15px;min-height:160px}.icon-box{width:42px;height:42px}.services-grid{grid-template-columns:1fr}.panel{padding:18px;border-radius:18px}.auth-box{padding:15px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.button{width:100%}.actions>.button{flex:1}.signed-line .button{width:auto}.request-item-head{align-items:flex-start}.footer{margin-top:24px}}
     @media(max-width:360px){.wrap{width:calc(100% - 24px)}.focus-grid{grid-template-columns:1fr}.focus-card{min-height:unset}.hero-actions{display:grid}.float-chip{font-size:10px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+    /* SALAHCO OS — premium visual layer (presentation only) */
+    :root{--bg:#050b10;--surface:#0d1b22;--surface-2:#112630;--line:#23434a;--gold:#e6b64f;--gold-light:#ffda83;--green:#00d58a;--shadow:0 28px 90px #0009}
+    body{background:radial-gradient(ellipse at 78% 7%,#123d4380,transparent 34%),radial-gradient(ellipse at 4% 32%,#0b463555,transparent 31%),linear-gradient(180deg,#050b10,#07151a 58%,#03090d)}
+    .top{background:#050b10eF;border-bottom-color:#d7ad4b30}
+    .brand-mark{border-radius:50% 50% 42% 42%;background:linear-gradient(145deg,#f6d47a,#9b681d);color:#101418;box-shadow:0 0 28px #e6b64f35,inset 0 1px 0 #fff8}
+    .brand-name{background:linear-gradient(90deg,#fff0b7,#d69a2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero{min-height:570px;padding-top:76px;padding-bottom:76px;gap:28px}
+    .hero:before{content:"";position:absolute;inset:8% -8% 0 30%;background:radial-gradient(ellipse at 55% 45%,#087e6540,transparent 54%);filter:blur(18px);pointer-events:none}
+    .hero:after{content:"S";left:0;top:-110px;font-size:520px;color:#e9c56b08;text-shadow:0 0 80px #e9c56b08}
+    .eyebrow{border-color:#dcb04b66;background:linear-gradient(90deg,#e4b84b1c,#00c98712);box-shadow:inset 0 0 18px #e6b64f0b}
+    h1{font-size:clamp(42px,6vw,76px);line-height:1.16;text-shadow:0 10px 40px #0008}
+    .gold-text{background:linear-gradient(100deg,#fff0b0 5%,#e3ad3e 55%,#fff0b0);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero-copy>p{font-size:clamp(15px,1.6vw,18px);line-height:2;color:#c1d0d2}
+    .primary{background:linear-gradient(135deg,#ffe49a,#d99d2e);box-shadow:0 10px 34px #dba63c35;color:#17140d}
+    .secondary{background:#ffffff08;border-color:#d6b15a55}
+    .orbit{width:min(390px,86vw);border-color:#d9b35466;background:radial-gradient(circle at 50% 44%,#164b4a 0,#10252c 52%,#061117 76%);box-shadow:0 0 100px #00d58a18,inset 0 0 65px #e5b65312,0 35px 90px #0008}
+    .orbit:before{border-color:#e8c46b45;box-shadow:0 0 35px #e5b65312}.orbit:after{border-color:#00d58a55}
+    .orbit-logo{width:158px;height:158px;border-radius:38px;display:flex;flex-direction:column;gap:5px;transform:rotate(-6deg);background:linear-gradient(145deg,#f1c75a2b,#00c98b18);box-shadow:0 25px 85px #000a,0 0 45px #00d58a12;color:var(--gold-light)}
+    .orbit-word{font-size:13px;letter-spacing:2px;font-weight:900}
+    .float-chip{background:linear-gradient(145deg,#122a30f5,#08151cf5);border-color:#d5b04b66;box-shadow:0 18px 45px #0008,0 0 25px #00d58a0b}
+    .chip-one{right:-5%}.chip-two{left:-6%}
+    .section{padding-top:52px;padding-bottom:58px}
+    .section-kicker{letter-spacing:1px}
+    .section-title h2{letter-spacing:-.5px}
+    .focus-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}
+    .focus-card{min-height:190px;border-radius:22px;background:linear-gradient(145deg,#10252d,#08151b);border-color:#1d5550;box-shadow:inset 0 1px 0 #ffffff0a,0 15px 38px #0004}
+    .focus-card:hover{border-color:#00d58a;box-shadow:0 18px 48px #00d58a15,0 15px 38px #0006}
+    .featured-focus{border-color:#c99a3d99;background:linear-gradient(145deg,#30261755,#0b1b20)}
+    .icon-box{border-radius:17px;background:linear-gradient(145deg,#e5b65325,#00c98a12);border-color:#d9b35466;box-shadow:inset 0 0 18px #e5b6530b}
+    .services-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+    .service-card{position:relative;overflow:hidden;border-radius:21px;padding:22px;background:linear-gradient(145deg,#10252d,#09151b);border-color:#28504e;box-shadow:inset 0 1px 0 #ffffff0a,0 18px 42px #0004}
+    .service-card:before{content:"";position:absolute;width:150px;height:150px;left:-75px;top:-90px;border-radius:50%;background:#00d58a12;filter:blur(3px)}
+    .service-card:hover{border-color:#d6ad4d;box-shadow:0 20px 50px #0007,0 0 28px #00d58a12}
+    .service-icon{width:52px;height:52px;border-radius:17px;background:linear-gradient(145deg,#d9ad4a24,#00d58a17);border-color:#d9ad4a66;color:#ffda83}
+    .service-icon svg{width:27px;height:27px}
+    .service-card h3{font-size:17px}
+    .service-cta{margin-top:17px;min-height:42px;width:100%;border:1px solid #d9ad4a66;border-radius:12px;background:#d9ad4a12;color:#ffe09a;font-weight:800;cursor:pointer;transition:.2s}
+    .service-cta:hover{background:linear-gradient(135deg,#ffe49a,#d99d2e);color:#17140d;transform:translateY(-2px)}
+    .panel{background:linear-gradient(145deg,#10242b,#08141a);border-color:#31504e;box-shadow:0 24px 70px #0005,inset 0 1px 0 #ffffff0a}
+    .auth-box{background:#061116aa;border-color:#d8b45224}
+    .tab.active{background:linear-gradient(135deg,#ffe49a,#d99d2e);color:#17140d}
+    .field input,.field select,.field textarea{background:#07141a;border-color:#2a494d}
+    .signed-line,.request-item{background:#07141aaa;border-color:#28504e}
+    .status-pill{background:#d9ad4a18}
+    .footer{border-color:#d9ad4a33}
+    @media(max-width:850px){.hero{padding-top:55px;min-height:unset}.focus-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:620px){.hero{padding:45px 0 32px}.hero-art{min-height:275px}.orbit{width:260px}.orbit-logo{width:116px;height:116px;border-radius:29px}.orbit-logo svg{width:57px;height:57px}.orbit-word{font-size:10px}.focus-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.focus-card{min-height:165px}.services-grid{grid-template-columns:1fr}.service-card{padding:19px}}
+    @media(max-width:380px){.focus-grid{grid-template-columns:1fr}.focus-card{min-height:unset}}
+
   </style>
 </head>
 <body>
@@ -26,16 +76,17 @@
 </div></header>
 <main id="main" class="wrap">
   <section id="top" class="hero" aria-labelledby="hero-title">
-    <div class="hero-copy"><span class="eyebrow">خدمات موثوقة في الإسكندرية</span><h1 id="hero-title">راحة بيتك تبدأ<br>من <span class="gold-text">صلاحكو</span></h1><p>من كاميرات المراقبة والشاشات إلى صيانة الأجهزة المنزلية — اطلب الخدمة بسهولة، وتابع طلبك من حسابك.</p><div class="hero-actions"><a class="button primary" href="#request">اطلب صيانة الآن <span aria-hidden="true">←</span></a><a class="button secondary" href="#services">اكتشف خدماتنا</a></div><div class="trust-row"><span><b class="trust-dot">✓</b> طلب إلكتروني سهل</span><span><b class="trust-dot">✓</b> متابعة من حسابك</span><span><b class="trust-dot">✓</b> خدمة محلية بالإسكندرية</span></div></div>
-    <div class="hero-art" aria-label="هوية صلاحكو"><div class="orbit"><div class="orbit-logo" aria-hidden="true">S</div><div class="float-chip chip-one"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg> رعاية لمنزلك</div><div class="float-chip chip-two"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg> ثقة واهتمام بالتفاصيل</div></div></div>
+    <div class="hero-copy"><span class="eyebrow">خدمات موثوقة في الإسكندرية</span><h1 id="hero-title">أمان بيتك يبدأ<br>من <span class="gold-text">صلاحكو</span></h1><p>منظومة خدمات منزلية متكاملة في الإسكندرية. نبدأ بالأمان وكاميرات المراقبة، ونساندك في الصيانة والتركيب والمتابعة — بخطوات واضحة وثقة تستحقها.</p><div class="hero-actions"><a class="button primary" href="#request">اطلب الخدمة الآن <span aria-hidden="true">←</span></a><a class="button secondary" href="#services">اكتشف خدماتنا</a></div><div class="trust-row"><span><b class="trust-dot">✓</b> طلب إلكتروني سهل</span><span><b class="trust-dot">✓</b> متابعة من حسابك</span><span><b class="trust-dot">✓</b> خدمة محلية بالإسكندرية</span></div></div>
+    <div class="hero-art" aria-label="هوية صلاحكو"><div class="orbit"><div class="orbit-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="78" height="78" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 21h31l13-8v38l-13-8H9z"/><circle cx="27" cy="32" r="8"/><path d="M17 42v9m9-9v9"/></svg><span class="orbit-word">SALAHCO</span></div><div class="float-chip chip-one"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg> رعاية لمنزلك</div><div class="float-chip chip-two"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg> ثقة واهتمام بالتفاصيل</div></div></div>
   </section>
 
   <section class="section" aria-labelledby="specialties-title"><div class="section-title"><div><div class="section-kicker">تخصصاتنا</div><h2 id="specialties-title">حلول تقنية ومنزلية، في مكان واحد</h2><p>اختر المجال المناسب، ثم اطلب الخدمة المتاحة من القائمة الفعلية.</p></div></div>
     <div class="focus-grid">
-      <article class="focus-card"><div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 12 4l8 6v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/><path d="M17 7V4h3v5"/></svg></div><h3>كاميرات المراقبة</h3><p>تركيب وصيانة أنظمة المراقبة وحلول تأمين المنزل.</p></article>
+      <article class="focus-card featured-focus"><div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 12 4l8 6v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/><path d="M17 7V4h3v5"/></svg></div><h3>كاميرات المراقبة</h3><p>تركيب وصيانة أنظمة المراقبة وحلول تأمين المنزل.</p></article>
       <article class="focus-card"><div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 22h8m-4-4v4M7 8h10m-10 3h7"/></svg></div><h3>الشاشات والتلفزيونات</h3><p>فحص الأعطال وصيانة الشاشات وأجهزة التلفزيون.</p></article>
       <article class="focus-card"><div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="7" width="16" height="11" rx="2"/><path d="M8 18v2m8-2v2M8 11h.01M12 11h.01M16 11h.01M9 15h6"/></svg></div><h3>الرسيفرات والدش</h3><p>إعداد الرسيفر، تركيب الدش، وضبط استقبال القنوات.</p></article>
       <article class="focus-card"><div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 3v3m10-3v3M5 8h14M6 5h12a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/><path d="m9 14 2 2 4-4"/></svg></div><h3>الأجهزة والإلكترونيات</h3><p>صيانة منزلية وإلكترونية لمساعدتك في احتياجات البيت.</p></article>
+      <article class="focus-card"><div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 20 14 10m-3-3 3-3 5 5-3 3M3 21l4-1-3-3z"/><path d="m13 14 5 5m-2-7 3 3"/></svg></div><h3>أعمال الصيانة المنزلية</h3><p>حلول عملية لمختلف احتياجات المنزل والتركيبات.</p></article>
     </div><p class="focus-note">هذه التخصصات للتعريف بمجالات الخدمة؛ الخدمات وأسعارها المعروضة أدناه تُحمّل من قاعدة بيانات صلاحكو.</p>
   </section>
 
@@ -142,7 +193,7 @@
       }
       list.innerHTML = activeServices.map((service) => {
         const price = service.base_price == null ? 'تواصل معنا لمعرفة التفاصيل' : `${escapeHtml(service.base_price)} جنيه`;
-        return `<article class="service-card"><div class="service-top"><span class="service-icon">${serviceIcon(service.name)}</span><h3>${escapeHtml(service.name || 'خدمة صيانة')}</h3></div><p>${escapeHtml(service.description || 'تواصل معنا لمعرفة تفاصيل هذه الخدمة.')}</p><div class="price">${price}</div></article>`;
+        return `<article class="service-card"><div class="service-top"><span class="service-icon">${serviceIcon(service.name)}</span><h3>${escapeHtml(service.name || 'خدمة صيانة')}</h3></div><p>${escapeHtml(service.description || 'تواصل معنا لمعرفة تفاصيل هذه الخدمة.')}</p><div class="price">${price}</div><button class="service-cta" type="button" data-service-id="${escapeHtml(service.id)}">اطلب هذه الخدمة ←</button></article>`;
       }).join('');
       select.disabled = false;
       select.innerHTML = '<option value="">اختر الخدمة</option>' + activeServices.map((service) => `<option value="${escapeHtml(service.id)}">${escapeHtml(service.name || 'خدمة')}</option>`).join('');
@@ -306,6 +357,21 @@
     if (currentUser) loadMyRequests(currentUser.id);
   });
   $('serviceSelect').addEventListener('change', () => clearMessage('requestMessage'));
+  $('servicesList').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-service-id]');
+    if (!button) return;
+    const serviceId = button.dataset.serviceId;
+    if (!activeServices.some((service) => String(service.id) === String(serviceId))) return;
+    $('serviceSelect').value = serviceId;
+    if (!currentUser) {
+      $('account').scrollIntoView({behavior: 'smooth'});
+      showMessage('authMessage', 'سجّل الدخول أولًا، وبعدها سنكمل طلب الخدمة التي اخترتها.', 'info');
+    } else {
+      $('request').scrollIntoView({behavior: 'smooth'});
+      showMessage('requestMessage', 'تم اختيار الخدمة. أكمل بيانات العنوان والتفاصيل لإرسال الطلب.', 'info');
+    }
+  });
+
 
   client.auth.onAuthStateChange((_event, session) => {
     setSignedIn(session?.user || null);
