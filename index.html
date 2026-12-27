@@ -92,6 +92,7 @@ function friendly(e){console.error(e);const m=String(e?.message||'');
  if(/Invalid login/i.test(m))return 'البريد أو كلمة المرور غير صحيحة.';
  if(/already registered/i.test(m))return 'هذا البريد مسجل بالفعل.';
  if(/not confirmed/i.test(m))return 'أكد بريدك من الرسالة المرسلة إليك أولًا.';
+ if(/rate limit/i.test(m))return 'محاولات كتير. استنى شوية وحاول تاني.';
  if(/fetch|network/i.test(m))return 'تأكد من اتصال الإنترنت.';
  return 'تعذر إكمال العملية. حاول مرة أخرى.'}
 const must=r=>{if(r.error)throw r.error;return r.data};
@@ -104,13 +105,14 @@ function order(i,j){const s=services[i],sub=kind(s.name)[2][j],d=draft&&draft.se
 function login(who){const admin=who==='admin',n=signup&&!admin;return `<div class="card" id="quick" style="display:none"><h2 style="margin-top:0">${admin?'دخول الإدارة':who==='tech'?'دخول الفني':'دخول العميل'}</h2><p class="mute">اختار الطريقة الأسهل ليك</p><button type="button" class="btn" data-a="oauth" data-p="google" data-k="google" style="display:none">المتابعة بحساب Google</button><button type="button" class="btn o" data-a="oauth" data-p="apple" data-k="apple" style="display:none">المتابعة بحساب Apple (iCloud)</button><button type="button" class="btn o" data-a="phone" data-k="phone" style="display:none">المتابعة برقم الموبايل</button></div>
 <form class="card" id="otp" hidden><input id="op" type="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-label="رقم الموبايل"><input id="oc" inputmode="numeric" dir="ltr" placeholder="رمز التحقق" aria-label="رمز التحقق" autocomplete="one-time-code" hidden><button class="btn">إرسال الرمز</button></form>
 <div id="msg" class="msg" role="alert"></div>
+${who==='client'?'<a class="btn" href="#home">👀 تصفّح كزائر من غير تسجيل</a>':''}
 <form class="card" id="login"><h2 style="margin-top:0" id="emtitle">${n?'حساب جديد بالإيميل':admin?'دخول الإدارة':who==='tech'?'دخول الفني':'دخول العميل'}</h2>${n?`<input id="nm" placeholder="الاسم بالكامل" aria-label="الاسم" value="${esc(draft?.customer_name)}"${draft?' hidden':''}><input id="ph" type="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-label="رقم الموبايل" value="${esc(draft?.customer_phone)}"${draft?' hidden':''}>`:''}<input id="em" type="email" dir="ltr" placeholder="البريد الإلكتروني" aria-label="البريد الإلكتروني" autocomplete="email"><input id="pw" type="password" dir="ltr" placeholder="كلمة المرور" aria-label="كلمة المرور" autocomplete="${n?'new-password':'current-password'}"><button class="btn">${n?'إنشاء الحساب':'دخول'}</button>${admin?'':`<button type="button" class="btn o" data-a="sw">${n?'لدي حساب':'حساب جديد'}</button>`}${n?'':'<button type="button" class="btn o" data-a="forgot">نسيت كلمة المرور؟</button>'}${who==='tech'?'<p class="mute">سجل دخولك، ثم تعتمدك الإدارة كفني.</p>':''}</form>`}
 const out='<button class="btn o" data-a="out">خروج</button>';
 const sname=id=>services.find(s=>s.id===id)?.name||'خدمة';
 const head=o=>`<div class="row"><b>${esc(sname(o.service_id))}</b><span class="pill">${ST[o.status]||esc(o.status)}</span></div><div class="mute">${esc(o.address)}<br>${esc(o.problem_description)}</div>`;
 const price=o=>o.final_price!=null?`<div>السعر النهائي: ${esc(o.final_price)} ج.م</div>`:o.estimated_price!=null?`<div>السعر المبدئي: ${esc(o.estimated_price)} ج.م</div>`:'';
 const requests=()=>db.from('service_requests').select('*').order('created_at',{ascending:false});
-async function client(){const l=must(await requests().eq('customer_id',user.id));return `<h2>طلباتي</h2>${l.map(o=>`<div class="card">${head(o)}${price(o)}</div>`).join('')||none('لا توجد طلبات بعد.')}<a class="btn" href="#home">طلب خدمة جديدة</a>${out}`}
+async function client(){const l=must(await requests().eq('customer_id',user.id));return `<h2>طلباتي</h2>${l.map(o=>`<div class="card">${head(o)}${price(o)}</div>`).join('')||none('لا توجد طلبات بعد.')}<a class="btn" href="#home">طلب خدمة جديدة</a>${user.is_anonymous?'<p class="mute">أنت داخل كزائر: طلباتك ظاهرة على المتصفح ده بس.</p><button class="btn o" data-a="out">إنهاء وضع الزائر</button>':out}`}
 async function tech(){const me=must(await db.from('technicians').select('id').eq('profile_id',user.id));
  if(!me.length)return none('حسابك لم يُعتمد كفني بعد. تواصل مع الإدارة.')+contact+out;
  const l=must(await requests().eq('technician_id',me[0].id));
@@ -127,7 +129,7 @@ ${inv?`<p>الفاتورة: ${esc(inv.amount)} ج.م · مدفوعة ${PAY[inv.p
 <form class="card" id="addt"><select id="np" aria-label="الحساب"><option value="">اختر حساب الفني</option>${free.map(x=>`<option value="${x.id}">${esc(x.full_name)} · ${esc(x.phone)}</option>`).join('')}</select><input id="sp" placeholder="التخصص" aria-label="التخصص"><button class="btn">اعتماد كفني</button></form><div id="msg" class="msg" role="alert"></div>${out}`}
 async function render(){const mine=++seq,r=route(),m=r.match(/^s(\d+)(?:-(\d+))?$/),priv={client,tech,admin}[r];let h;
  if(recovery)h='<form class="card" id="reset"><h2>كلمة مرور جديدة</h2><input id="pw" type="password" dir="ltr" aria-label="كلمة المرور الجديدة"><div id="msg" class="msg"></div><button class="btn">حفظ</button></form>';
- else if(priv){if(!user)h=login(r);else if(r==='admin'&&!isAdmin())h=none('هذه الصفحة للإدارة فقط.')+out;else{$('view').innerHTML=none('جارٍ التحميل...');try{h=await priv()}catch(e){h=none(friendly(e))+out}}}
+ else if(priv){if(!user||(user.is_anonymous&&r!=='client'))h=login(r);else if(r==='admin'&&!isAdmin())h=none('هذه الصفحة للإدارة فقط.')+out;else{$('view').innerHTML=none('جارٍ التحميل...');try{h=await priv()}catch(e){h=none(friendly(e))+out}}}
  else if(m&&services[m[1]]){const i=+m[1],j=m[2];h=j!=null&&kind(services[i].name)[2][j]?order(i,+j):category(i)}
  else h=r==='home'?home():welcome();
  if(mine!==seq)return;
@@ -154,7 +156,9 @@ async function submit(f){
   const row={service_id:s.id,customer_name:$('nm').value.trim(),customer_phone:num($('ph').value),address:$('ad').value.trim()};
   if(!row.customer_name||!row.address)return say('أكمل الاسم والعنوان.');
   if(!okPhone(row.customer_phone))return say('اكتب رقم موبايل صحيحًا.');
-  if(!user){keep({...row,note,back:route()});flash='سجّل الدخول لتأكيد طلبك. بياناتك محفوظة.';return go('client')}
+  keep({...row,note,back:route()});
+  if(!user&&(await external()).anonymous_users){const d=must(await db.auth.signInAnonymously({options:{data:{full_name:row.customer_name,phone:row.customer_phone}}}));await setUser(d.user)}
+  if(!user){flash='سجّل الدخول لتأكيد طلبك. بياناتك محفوظة.';return go('client')}
   const sub=kind(s.name)[2][f.dataset.j];
   must(await db.from('service_requests').insert({...row,customer_id:user.id,problem_description:note?sub+' - '+note:sub}));
   keep(null);return go('client')}
@@ -168,7 +172,7 @@ async function action(b){const a=b.dataset.a,id=b.dataset.id;
  if(a==='phone'){if(!(await external()).phone)return say('الدخول برقم الموبايل لم يُفعَّل بعد. استخدم الإيميل حاليًا.');$('otp').hidden=false;$('op').focus();return}
  if(a==='sw'){signup=!signup;return render()}
  if(a==='refresh')return render();
- if(a==='out'){must(await db.auth.signOut());keep(null);await setUser(null);return}
+ if(a==='out'){if(user?.is_anonymous&&!confirm('لو خرجت مش هتشوف طلباتك كزائر تاني. متأكد؟'))return;must(await db.auth.signOut());keep(null);await setUser(null);return}
  if(a==='forgot'){const email=$('em').value.trim();if(!email)return say('اكتب بريدك أولًا.');
   must(await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}));return say('إن كان البريد مسجلًا فستصلك رسالة.')}
  if(a==='save'){const money=k=>{const v=num($(k+id).value);if(v==='')return null;const n=Number(v);if(!(n>=0))throw new Error('price');return n};
