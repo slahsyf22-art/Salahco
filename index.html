@@ -55,7 +55,14 @@ body.w0 header,body.w0 .demo{display:none}
 'use strict';
 const $=id=>document.getElementById(id);
 if(!window.supabase){$('view').textContent='تعذر الاتصال بالخدمة. أعد تحميل الصفحة.';return}
-const db=window.supabase.createClient('https://qrdqfxnkuwawievlsezo.supabase.co','sb_publishable_UY9Bzj3e5feInWbcHwoWaw_wLCtI5Yk');
+const URL_='https://qrdqfxnkuwawievlsezo.supabase.co',KEY='sb_publishable_UY9Bzj3e5feInWbcHwoWaw_wLCtI5Yk';
+const db=window.supabase.createClient(URL_,KEY);
+const oauthError=new URLSearchParams(location.hash.slice(1)||location.search).get('error_description');
+const enabled=async p=>{const r=await fetch(URL_+'/auth/v1/settings',{headers:{apikey:KEY}});if(!r.ok)throw new Error('network');return !!(await r.json()).external?.[p]};
+const store=(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}};
+const read=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}};
+let sentTo='';
+const e164=v=>'+2'+v;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=v=>String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s-]/g,'');
 const okPhone=v=>/^01[0125]\d{8}$/.test(v);
@@ -93,7 +100,9 @@ const home=()=>`<section class="hero"><div class="pic" role="img" aria-label="ف
 function category(i){const s=services[i];return `<a class="mute" href="#home">→ كل الأقسام</a><div class="card" style="text-align:center"><div class="svc" style="border:0;background:none">${icon(kind(s.name)[1])}</div><h2 style="margin:0">${esc(s.name)}</h2><p class="mute">${esc(s.description)}</p>${s.base_price!=null?`<p>يبدأ من ${esc(s.base_price)} ج.م</p>`:''}</div>${kind(s.name)[2].map((n,j)=>`<a class="card row" href="#s${i}-${j}"><b>${n}</b><span class="pill">اطلب</span></a>`).join('')}`}
 function order(i,j){const s=services[i],sub=kind(s.name)[2][j],d=draft&&draft.service_id===s.id?draft:{};
  return `<a class="mute" href="#s${i}">→ ${esc(s.name)}</a><div class="card"><h2 style="margin:0">${sub}</h2><p class="mute">تُؤكد التكلفة معك قبل التنفيذ.</p></div><form class="card" id="order" data-i="${i}" data-j="${j}"><input id="nm" placeholder="الاسم" aria-label="الاسم" value="${esc(d.customer_name||profile?.full_name)}"><input id="ph" type="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-label="رقم الموبايل" value="${esc(d.customer_phone||profile?.phone)}"><input id="ad" placeholder="المنطقة والعنوان بالتفصيل" aria-label="العنوان" value="${esc(d.address)}"><textarea id="de" placeholder="وصف العطل" aria-label="وصف العطل">${esc(d.note)}</textarea><div id="msg" class="msg" role="alert"></div><button class="btn">تأكيد الطلب</button></form>`}
-function login(who){const admin=who==='admin',n=signup&&!admin;return `<form class="card" id="login"><h2 style="margin-top:0">${admin?'دخول الإدارة':who==='tech'?(n?'حساب فني جديد':'دخول الفني'):n?'حساب عميل جديد':'دخول العميل'}</h2>${n?'<input id="nm" placeholder="الاسم بالكامل" aria-label="الاسم"><input id="ph" type="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-label="رقم الموبايل">':''}<input id="em" type="email" dir="ltr" placeholder="البريد الإلكتروني" aria-label="البريد الإلكتروني" autocomplete="email"><input id="pw" type="password" dir="ltr" placeholder="كلمة المرور" aria-label="كلمة المرور" autocomplete="${n?'new-password':'current-password'}"><div id="msg" class="msg" role="alert"></div><button class="btn">${n?'إنشاء الحساب':'دخول'}</button>${admin?'':`<button type="button" class="btn o" data-a="sw">${n?'لدي حساب':'حساب جديد'}</button>`}${n?'':'<button type="button" class="btn o" data-a="forgot">نسيت كلمة المرور؟</button>'}${who==='tech'?'<p class="mute">أنشئ حسابك، ثم تعتمدك الإدارة كفني.</p>':''}</form>`}
+function login(who){const admin=who==='admin',n=signup&&!admin;return `<div class="card"><h2 style="margin-top:0">${admin?'دخول الإدارة':who==='tech'?'دخول الفني':'دخول العميل'}</h2><p class="mute">اختار الطريقة الأسهل ليك</p><button type="button" class="btn" data-a="oauth" data-p="google">المتابعة بحساب Google</button><button type="button" class="btn o" data-a="oauth" data-p="apple">المتابعة بحساب Apple (iCloud)</button><button type="button" class="btn o" data-a="phone">المتابعة برقم الموبايل</button><div id="msg" class="msg" role="alert"></div></div>
+<form class="card" id="otp" hidden><input id="op" type="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-label="رقم الموبايل"><input id="oc" inputmode="numeric" dir="ltr" placeholder="رمز التحقق" aria-label="رمز التحقق" autocomplete="one-time-code" hidden><button class="btn">إرسال الرمز</button></form>
+<form class="card" id="login"><h2 style="margin-top:0">${n?'حساب جديد بالإيميل':'أو بالإيميل (Gmail أو iCloud أو غيره)'}</h2>${n?'<input id="nm" placeholder="الاسم بالكامل" aria-label="الاسم"><input id="ph" type="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-label="رقم الموبايل">':''}<input id="em" type="email" dir="ltr" placeholder="البريد الإلكتروني" aria-label="البريد الإلكتروني" autocomplete="email"><input id="pw" type="password" dir="ltr" placeholder="كلمة المرور" aria-label="كلمة المرور" autocomplete="${n?'new-password':'current-password'}"><button class="btn">${n?'إنشاء الحساب':'دخول'}</button>${admin?'':`<button type="button" class="btn o" data-a="sw">${n?'لدي حساب':'حساب جديد'}</button>`}${n?'':'<button type="button" class="btn o" data-a="forgot">نسيت كلمة المرور؟</button>'}${who==='tech'?'<p class="mute">سجل دخولك، ثم تعتمدك الإدارة كفني.</p>':''}</form>`}
 const out='<button class="btn o" data-a="out">خروج</button>';
 const sname=id=>services.find(s=>s.id===id)?.name||'خدمة';
 const head=o=>`<div class="row"><b>${esc(sname(o.service_id))}</b><span class="pill">${ST[o.status]||esc(o.status)}</span></div><div class="mute">${esc(o.address)}<br>${esc(o.problem_description)}</div>`;
@@ -125,7 +134,7 @@ async function render(){const mine=++seq,r=route(),m=r.match(/^s(\d+)(?:-(\d+))?
  const cust=r==='home'||r==='client'||!!m;
  $('nav').hidden=!cust;$('nav').innerHTML=cust?[['home','🏠','الخدمات'],['client','📋','طلباتي']].map(n=>`<a href="#${n[0]}" class="${r===n[0]?'on':''}"><b>${n[1]}</b>${n[2]}</a>`).join(''):''}
 async function setUser(u){if((u?.id||null)===(user?.id||null))return;user=u;profile=null;
- if(u){const {data}=await db.from('profiles').select('full_name,phone,role').eq('id',u.id).maybeSingle();profile=data}render()}
+ if(u){const {data}=await db.from('profiles').select('full_name,phone,role').eq('id',u.id).maybeSingle();profile=data;const ret=read('ret');if(ret){store('ret',null);const to=ret==='client'&&draft?.back?draft.back:ret;if(route()!==to){location.hash=to;return}}}render()}
 async function submit(f){
  if(f.id==='login'){const email=$('em').value.trim(),password=$('pw').value;
   if(!email||password.length<6)return say('اكتب البريد وكلمة مرور من 6 أحرف على الأقل.');
@@ -135,6 +144,10 @@ async function submit(f){
   else must(await db.auth.signInWithPassword({email,password}));
   await setUser((await db.auth.getUser()).data.user);
   if(draft&&route()==='client'&&draft.back)go(draft.back);return}
+ if(f.id==='otp'){const phone=num($('op').value);if(!okPhone(phone))return say('اكتب رقم موبايل صحيحًا.');
+  if(sentTo!==phone){must(await db.auth.signInWithOtp({phone:e164(phone),options:{data:{phone}}}));sentTo=phone;$('oc').hidden=false;f.querySelector('button').textContent='تأكيد الرمز';return say('أرسلنا رمزًا إلى موبايلك.')}
+  const d=must(await db.auth.verifyOtp({phone:e164(phone),token:num($('oc').value),type:'sms'}));sentTo='';
+  await setUser(d.user);if(draft&&route()==='client'&&draft.back)go(draft.back);return}
  if(f.id==='order'){const i=+f.dataset.i,s=services[i],note=$('de').value.trim();
   const row={service_id:s.id,customer_name:$('nm').value.trim(),customer_phone:num($('ph').value),address:$('ad').value.trim()};
   if(!row.customer_name||!row.address)return say('أكمل الاسم والعنوان.');
@@ -147,6 +160,10 @@ async function submit(f){
   must(await db.from('technicians').insert({profile_id:id,specialty:$('sp').value.trim()||null}));return render()}
  if(f.id==='reset'){if($('pw').value.length<6)return say('6 أحرف على الأقل.');must(await db.auth.updateUser({password:$('pw').value}));recovery=false;return go('client')}}
 async function action(b){const a=b.dataset.a,id=b.dataset.id;
+ if(a==='oauth'){const p=b.dataset.p,label=p==='google'?'Google':'Apple';
+  if(!await enabled(p))return say('الدخول بحساب '+label+' لم يُفعَّل بعد. استخدم الإيميل حاليًا.');
+  store('ret',route());must(await db.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}}));return}
+ if(a==='phone'){if(!await enabled('phone'))return say('الدخول برقم الموبايل لم يُفعَّل بعد. استخدم الإيميل حاليًا.');$('otp').hidden=false;$('op').focus();return}
  if(a==='sw'){signup=!signup;return render()}
  if(a==='refresh')return render();
  if(a==='out'){must(await db.auth.signOut());keep(null);await setUser(null);return}
@@ -163,6 +180,7 @@ document.addEventListener('click',e=>{if(e.target.matches('header img,#slogo')){
  const b=e.target.closest('[data-a]');if(b)run(b,()=>action(b))});
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 db.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;render()}setUser(s?.user||null)},0));
+if(oauthError){flash='لم يكتمل الدخول. حاول مرة أخرى.';location.hash='client'}
 render();
 db.from('services').select('id,name,description,base_price').eq('is_active',true).order('created_at').then(({data,error})=>{services=data||[];servicesError=!!error;render()});
 })();
