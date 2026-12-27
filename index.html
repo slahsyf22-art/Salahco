@@ -18,14 +18,14 @@
     .intelligence-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
     .intelligence-heading h3{margin:5px 0;font-size:22px;color:#f4e5bd}.intelligence-heading p{margin:0;color:var(--muted);font-size:13px;line-height:1.8}
     .ai-orb{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:16px;color:#b8ffe0;font-weight:900;letter-spacing:1px;background:linear-gradient(145deg,#0e7258,#122b31);border:1px solid #34d39988;box-shadow:0 0 28px #10b98130}
-    .intelligence-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+    .intelligence-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
     .intel-metric{padding:14px;border:1px solid #ffffff14;border-radius:15px;background:#020a0d66;display:grid;gap:6px}.intel-metric span{font-size:12px;color:var(--muted)}.intel-metric strong{font-size:23px;color:#f1d18a;font-variant-numeric:tabular-nums}
     .intelligence-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     .intel-card{padding:15px;border-radius:16px;border:1px solid #ffffff14;background:#020a0d55;min-width:0}.intel-card h4{margin:0 0 12px;color:#dce9e7;font-size:14px}
     .intel-content{font-size:13px;color:#c3d2d0;line-height:2}.intel-content strong{color:#f2d38d}
     .intel-advice{margin:0;padding:0 18px 0 0;color:#c3d2d0;font-size:13px;line-height:2}.intel-advice li{margin:4px 0}
     .intel-disclaimer{margin:13px 0 0;color:#8fa7a5;font-size:11px;line-height:1.8}
-    @media(max-width:620px){.intelligence-panel{padding:15px}.intelligence-columns{grid-template-columns:1fr}.intelligence-metrics{grid-template-columns:1fr 1fr}.intel-metric:last-child{grid-column:1/-1}}
+    @media(max-width:620px){.intelligence-panel{padding:15px}.intelligence-columns{grid-template-columns:1fr}.intelligence-metrics{grid-template-columns:1fr 1fr}}
 
     .admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 24px}
     .admin-stat{padding:17px;border:1px solid #d9ad4a40;border-radius:16px;background:linear-gradient(145deg,#142b30,#09161c);display:grid;gap:6px}
@@ -141,7 +141,7 @@
 
       <section class="intelligence-panel" aria-labelledby="intelligence-title">
         <div class="intelligence-heading"><div><div class="section-kicker">SALAHCO INTELLIGENCE · OWNER BRIEF</div><h3 id="intelligence-title">مركز الرؤية والقرار</h3><p>مؤشرات تشغيلية مستخرجة من الطلبات المتاحة، مع توصيات مساعدة للمدير العام.</p></div><span class="ai-orb" aria-hidden="true">AI</span></div>
-        <div id="intelligenceMetrics" class="intelligence-metrics"><div class="intel-metric"><span>طلبات بلا فني</span><strong>—</strong></div><div class="intel-metric"><span>طلبات بلا تسعير</span><strong>—</strong></div><div class="intel-metric"><span>قيمة نهائية مسجلة</span><strong>—</strong></div></div>
+        <div id="intelligenceMetrics" class="intelligence-metrics"><div class="intel-metric"><span>طلبات بلا فني</span><strong>—</strong></div><div class="intel-metric"><span>طلبات بلا تسعير</span><strong>—</strong></div><div class="intel-metric"><span>نسبة الإكمال</span><strong>—</strong></div><div class="intel-metric"><span>مجموع الأسعار النهائية المسجلة</span><strong>—</strong></div></div>
         <div class="intelligence-columns"><div class="intel-card"><h4>قراءة الطلب</h4><div id="intelligenceDemand" class="intel-content">بانتظار تحميل بيانات الطلبات.</div></div><div class="intel-card"><h4>توصيات تشغيلية</h4><ul id="intelligenceAdvice" class="intel-advice"><li>ستظهر التوصيات بعد تحميل البيانات.</li></ul></div></div>
         <p class="intel-disclaimer">هذه نسخة ذكاء تشغيلي أولية قائمة على قواعد واضحة وإحصاءات البيانات المتاحة، وليست اتصالًا بنموذج ذكاء اصطناعي خارجي. التوصيات للمراجعة البشرية ولا تنفذ أي إجراء تلقائي.</p>
       </section>
@@ -166,6 +166,7 @@
   let requestLoadVersion = 0;
   let isAdmin = false;
   let adminLoadVersion = 0;
+  let adminAccessVersion = 0;
 
   function showMessage(id, text, type = 'ok') {
     const el = $(id);
@@ -270,6 +271,7 @@
     } else {
       requestLoadVersion++;
       adminLoadVersion++;
+      adminAccessVersion++;
       isAdmin = false;
       $('admin-dashboard').classList.add('hidden');
       $('requestsList').replaceChildren();
@@ -278,15 +280,19 @@
     }
   }
   async function loadAdminAccess(userId) {
+    const version = ++adminAccessVersion;
     isAdmin = false;
     $('admin-dashboard').classList.add('hidden');
     try {
       const {data, error} = await client.from('profiles').select('role').eq('id', userId).maybeSingle();
+      // Ignore a late response after sign-out or after a different account signs in.
+      if (version !== adminAccessVersion || currentUser?.id !== userId) return;
       if (error) throw error;
       const role = String(data?.role || '').toLowerCase();
       isAdmin = ['admin', 'owner', 'super_admin'].includes(role);
       if (isAdmin) { $('admin-dashboard').classList.remove('hidden'); loadAdminRequests(); }
     } catch (error) {
+      if (version !== adminAccessVersion || currentUser?.id !== userId) return;
       console.warn('Admin role check unavailable:', error);
       // Fail closed: no admin interface is shown unless the database confirms an approved role.
     }
@@ -328,18 +334,32 @@
   function renderIntelligence(rows) {
     const unassigned = rows.filter((row) => !row.technician_id).length;
     const unpriced = rows.filter((row) => row.final_price == null && row.estimated_price == null).length;
-    const finalRevenue = rows.reduce((sum, row) => sum + (Number(row.final_price) || 0), 0);
+    const completed = rows.filter((row) => ['completed','done','closed'].includes(String(row.status || '').toLowerCase())).length;
+    const completionRate = rows.length ? Math.round((completed / rows.length) * 100) : 0;
+    // This is a sum of populated final_price fields in the displayed sample, not verified cash revenue.
+    const recordedFinalPrices = rows.reduce((sum, row) => sum + (Number(row.final_price) || 0), 0);
     const demand = new Map();
-    rows.forEach((row) => { const name = serviceName(row.service_id) || 'خدمة غير محددة'; demand.set(name, (demand.get(name) || 0) + 1); });
+    rows.forEach((row) => {
+      const name = serviceName(row.service_id) || 'خدمة غير محددة';
+      demand.set(name, (demand.get(name) || 0) + 1);
+    });
     const leaders = Array.from(demand.entries()).sort((a,b) => b[1]-a[1]).slice(0,3);
-    $('intelligenceMetrics').innerHTML = [['طلبات بلا فني',unassigned],['طلبات بلا تسعير',unpriced],['قيمة نهائية مسجلة',finalRevenue.toLocaleString('ar-EG')+' ج.م']].map(([label,value]) => '<div class="intel-metric"><span>'+label+'</span><strong>'+value+'</strong></div>').join('');
-    $('intelligenceDemand').innerHTML = leaders.length ? '<strong>أكثر الخدمات طلبًا ضمن آخر 100 طلب ظاهر:</strong><br>'+leaders.map(([name,count],index) => (index+1)+'. '+escapeHtml(name)+' — '+count+' طلب').join('<br>') : 'لا توجد بيانات كافية لاستخراج اتجاه الطلب بعد.';
+    $('intelligenceMetrics').innerHTML = [
+      ['طلبات بلا فني', unassigned],
+      ['طلبات بلا تسعير', unpriced],
+      ['نسبة الإكمال', completionRate + '%'],
+      ['مجموع الأسعار النهائية المسجلة', recordedFinalPrices.toLocaleString('ar-EG') + ' ج.م']
+    ].map(([label,value]) => '<div class="intel-metric"><span>'+label+'</span><strong>'+value+'</strong></div>').join('');
+    $('intelligenceDemand').innerHTML = leaders.length
+      ? '<strong>أكثر الخدمات طلبًا ضمن آخر 100 طلب ظاهر:</strong><br>'+leaders.map(([name,count],index) => (index+1)+'. '+escapeHtml(name)+' — '+count+' طلب').join('<br>')
+      : 'لا توجد بيانات كافية لاستخراج اتجاه الطلب بعد.';
     const advice = [];
     if (unassigned) advice.push('راجع '+unassigned+' طلبًا لم يتم ربطها بفني، وحدد أولوية الإسناد يدويًا.');
     if (unpriced) advice.push('استكمل مراجعة الأسعار التقديرية أو النهائية لـ '+unpriced+' طلبات قبل اعتماد الفواتير.');
+    if (rows.length && completionRate < 50) advice.push('نسبة الإكمال الحالية '+completionRate+'% ضمن العينة؛ راجع أسباب تعطل الطلبات أو تأخر تنفيذها.');
     if (leaders.length) advice.push('راجع توافر الفنيين وقطع الغيار للتخصص الأكثر طلبًا: '+leaders[0][0]+'.');
     if (!rows.length) advice.push('ابدأ بتسجيل أول طلبات التشغيل التجريبية بعد التحقق من رحلة العميل.');
-    if (rows.length && !advice.length) advice.push('المؤشرات الأساسية لا تعرض فجوات واضحة ضمن البيانات الحالية؛ راجع جودة السجلات دوريًا.');
+    if (rows.length && !advice.length) advice.push('المؤشرات الأساسية لا تعرض فجوات واضحة ضمن العينة الحالية؛ راجع جودة السجلات دوريًا.');
     $('intelligenceAdvice').innerHTML = advice.map((item) => '<li>'+escapeHtml(item)+'</li>').join('');
   }
   async function refreshSession() {
