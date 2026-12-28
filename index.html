@@ -50,6 +50,9 @@ body.w0 header,body.w0 .demo{display:none}
 .svc{transition:transform .12s,border-color .12s}.svc:active,.tile:active,.quick a:active i{transform:scale(.94);border-color:var(--gold)}
 summary{cursor:pointer}
 @media(prefers-reduced-motion:reduce){#view.in{animation:none}.svc,.tile{transition:none}}
+.chip{border:1px solid var(--line);border-radius:99px;padding:5px 12px;background:var(--card);font-size:13px}.chip.on{border-color:var(--gold);color:var(--gold2);font-weight:900}
+.todo{display:flex;align-items:center;gap:12px;text-align:start;margin-bottom:8px;border-color:#d6b66b88}.todo i{font-size:28px}.todo span{flex:1}.todo b{font-size:24px;color:var(--gold2)}
+nav button{flex:1;background:none;border:0;border-radius:12px;padding:5px;font-size:12px;font-weight:700;color:var(--mute)}nav button.on{color:var(--gold2);background:#d6b66b1a}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes up{from{opacity:0;transform:translateY(24px)}}
 @media(prefers-reduced-motion:reduce){.orb:before,.pick{animation:none}}
 </style>
@@ -98,7 +101,7 @@ let draft=null;try{draft=JSON.parse(sessionStorage.getItem('draft'))}catch(e){}
 const keep=d=>{draft=d;try{sessionStorage.setItem('draft',JSON.stringify(d))}catch(e){}};
 const saved=()=>{try{return JSON.parse(localStorage.getItem('me'))||{}}catch(e){return{}}};
 const remember=v=>{try{v?localStorage.setItem('me',JSON.stringify(v)):localStorage.removeItem('me')}catch(e){}};
-let tab='',shown='';
+let tab='',shown='',filter='new';
 const isAdmin=()=>['owner','admin','super_admin'].includes(profile?.role);
 const route=()=>location.hash.slice(1)||'welcome';
 const say=t=>{if($('msg'))$('msg').textContent=t};
@@ -146,24 +149,31 @@ async function tech(){const me=must(await db.from('technicians').select('id').eq
 const day=v=>v?new Date(v).toLocaleDateString('ar-EG'):'';
 const callBtn=ph=>ph?`<a class="btn o" href="tel:${esc(ph)}">اتصال ${esc(ph)}</a>`:'';
 const history=l=>l.map(o=>`<div class="card"><div class="mute">${day(o.created_at)}</div>${head(o)}${price(o)}</div>`).join('')||'<p class="mute">لا توجد طلبات.</p>';
+const FILTERS={new:['جديدة',o=>o.status==='pending'],run:['شغالة',o=>!['pending','completed','cancelled'].includes(o.status)],unpaid:['مستنية تحصيل',(o,v)=>o.status==='completed'&&!v.some(x=>x.request_id===o.id)],done:['مكتملة',o=>o.status==='completed'],off:['ملغية',o=>o.status==='cancelled'],all:['الكل',()=>true]};
+const intl=ph=>'https://wa.me/2'+String(ph??'').replace(/\D/g,'');
 async function admin(){
- const [l,t,p,v]=(await Promise.all([requests(),db.from('technicians').select('id,profile_id,specialty'),db.from('profiles').select('id,full_name,phone,role'),db.from('invoices').select('request_id,amount,payment_method,payment_status')])).map(must);
+ const [l,t,p,v,sv]=(await Promise.all([requests(),db.from('technicians').select('id,profile_id,specialty'),db.from('profiles').select('id,full_name,phone,role'),db.from('invoices').select('request_id,amount,payment_method,payment_status'),db.from('services').select('id,name,base_price,is_active').order('created_at')])).map(must);
  const who=id=>p.find(x=>x.id===id)||{};
+ const svn=id=>sv.find(x=>x.id===id)?.name||'خدمة';
  const opts=(o,sel)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${k===sel?' selected':''}>${n}</option>`).join('');
  const free=p.filter(x=>x.role==='customer'&&!t.some(y=>y.profile_id===x.id));
- const orders=()=>l.map(o=>{const inv=v.find(x=>x.request_id===o.id);return `<details class="card"${o.status==='pending'?' open':''}><summary><b>${esc(sname(o.service_id))}</b> · ${esc(o.customer_name)} <span class="pill">${ST[o.status]||esc(o.status)}</span></summary><div class="mute">${esc(o.address)}<br>${esc(o.problem_description)}</div>${callBtn(o.customer_phone)}
-<label class="mute">الفني<select id="tc${o.id}"><option value="">لم يحدد</option>${t.map(x=>`<option value="${x.id}"${x.id===o.technician_id?' selected':''}>${esc(who(x.profile_id).full_name)}</option>`).join('')}</select></label><input id="fp${o.id}" inputmode="decimal" placeholder="السعر النهائي" aria-label="السعر النهائي" value="${esc(o.final_price)}"><details><summary class="mute">تغيير الحالة أو السعر المبدئي</summary><select id="st${o.id}" aria-label="الحالة">${opts(ST,o.status)}</select><input id="ep${o.id}" inputmode="decimal" placeholder="السعر المبدئي" aria-label="السعر المبدئي" value="${esc(o.estimated_price)}"></details><button class="btn" data-a="save" data-id="${o.id}">حفظ</button>
-${inv?`<p>الفاتورة: ${esc(inv.amount)} ج.م · مدفوعة ${PAY[inv.payment_method]||''}</p>`:o.final_price!=null?`<select id="pm${o.id}" aria-label="طريقة الدفع">${opts(PAY)}</select><button class="btn o" data-a="pay" data-id="${o.id}" data-v="${esc(o.final_price)}">تسجيل الدفع وإصدار الفاتورة</button>`:''}</details>`}).join('')||none('لا توجد طلبات.');
+ const count=k=>l.filter(o=>FILTERS[k][1](o,v)).length;
+ const card=o=>{const inv=v.find(x=>x.request_id===o.id),tc=t.find(x=>x.id===o.technician_id);return `<details class="card"${o.status==='pending'?' open':''}><summary><b>${esc(svn(o.service_id))}</b> · ${esc(o.customer_name)} <span class="pill">${ST[o.status]||esc(o.status)}</span></summary><div class="mute">${day(o.created_at)}<br>${esc(o.address)}<br>${esc(o.problem_description)}</div>${callBtn(o.customer_phone)}${waBtn(intl(o.customer_phone),'💬 واتساب العميل')}
+<label class="mute">الفني<select id="tc${o.id}"><option value="">لم يحدد</option>${t.map(x=>`<option value="${x.id}"${x.id===o.technician_id?' selected':''}>${esc(who(x.profile_id).full_name)}</option>`).join('')}</select></label><label class="mute">الحالة<select id="st${o.id}">${opts(ST,o.status)}</select></label><input id="ep${o.id}" inputmode="decimal" placeholder="السعر المبدئي" aria-label="السعر المبدئي" value="${esc(o.estimated_price)}"><input id="fp${o.id}" inputmode="decimal" placeholder="السعر النهائي" aria-label="السعر النهائي" value="${esc(o.final_price)}"><button class="btn" data-a="save" data-id="${o.id}">حفظ</button>
+${tc&&who(tc.profile_id).phone?waBtn(intl(who(tc.profile_id).phone)+'?text='+encodeURIComponent(['مهمة جديدة من صلاحكو',svn(o.service_id),o.problem_description,o.customer_name,o.customer_phone,o.address].join('\n')),'🛠️ ابعت المهمة للفني'):''}
+${inv?`<p>الفاتورة: ${esc(inv.amount)} ج.م · مدفوعة ${PAY[inv.payment_method]||''}</p>`:o.final_price!=null?`<select id="pm${o.id}" aria-label="طريقة الدفع">${opts(PAY)}</select><button class="btn o" data-a="pay" data-id="${o.id}" data-v="${esc(o.final_price)}">تسجيل الدفع وإصدار الفاتورة</button>`:''}</details>`};
+ const orders=()=>`<div class="chips">${Object.entries(FILTERS).map(([k,f])=>`<button class="chip${k===filter?' on':''}" data-a="filter" data-v="${k}">${f[0]} (${count(k)})</button>`).join('')}</div>${l.filter(o=>FILTERS[filter][1](o,v)).map(card).join('')||none('مفيش طلبات هنا.')}`;
  const customers=()=>free.map(x=>{const m=l.filter(o=>o.customer_id===x.id),last=m[0]||{};return `<details class="card"><summary><b>${esc(x.full_name||last.customer_name||'بدون اسم')}</b> · ${m.length} طلب${m.length?' · آخر طلب '+day(last.created_at):''}</summary>${callBtn(x.phone||last.customer_phone)}${history(m)}</details>`}).join('')||none('لا يوجد عملاء بعد.');
  const techs=()=>`${t.map(x=>{const m=l.filter(o=>o.technician_id===x.id),u=who(x.profile_id);return `<details class="card"><summary><b>${esc(u.full_name||'بدون اسم')}</b> · ${esc(x.specialty||'بدون تخصص')}</summary><p>مهام حالية: ${m.filter(o=>!['completed','cancelled'].includes(o.status)).length} · مكتملة: ${m.filter(o=>o.status==='completed').length}</p>${callBtn(u.phone)}${history(m)}</details>`}).join('')||none('لا يوجد فنيين بعد.')}
 <form class="card" id="newt"><h2 style="margin-top:0">إضافة فني جديد</h2><input id="tn" placeholder="اسم الفني" aria-label="اسم الفني"><input id="tp" type="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-label="رقم الفني"><input id="ts" placeholder="التخصص" aria-label="التخصص"><input id="te" type="email" dir="ltr" placeholder="إيميل الفني" aria-label="إيميل الفني" autocomplete="off"><input id="tw" dir="ltr" placeholder="كلمة مرور (8 أحرف على الأقل)" aria-label="كلمة مرور الفني" autocomplete="off"><button class="btn">إنشاء حساب الفني</button></form>
 <details class="card"><summary class="mute">اعتماد حساب مسجل بالفعل كفني</summary><form id="addt"><select id="np" aria-label="الحساب"><option value="">اختر الحساب</option>${free.map(x=>`<option value="${x.id}">${esc(x.full_name)} · ${esc(x.phone)}</option>`).join('')}</select><input id="sp" placeholder="التخصص" aria-label="التخصص"><button class="btn">اعتماد كفني</button></form></details>`;
- const fresh=l.filter(o=>o.status==='pending').length;
- const pages={orders:['📋','الطلبات',l.length,orders],customers:['👥','العملاء',free.length,customers],techs:['🛠️','الفنيين',t.length,techs]};
- const tile=(a,v,i,n,c)=>`<button class="tile" data-a="${a}" data-v="${v}"><i>${i}</i>${n}${c?`<em>${c}</em>`:''}</button>`;
+ const prices=()=>`<p class="mute">غيّر "يبدأ من" أو اخفي خدمة من الموقع. مفيش حاجة بتتمسح.</p>${sv.map(x=>`<details class="card"><summary><b>${esc(x.name)}</b> <span class="pill">${x.is_active?'ظاهرة':'مخفية'}</span></summary><input id="bp${x.id}" inputmode="decimal" placeholder="السعر يبدأ من (ج.م)" aria-label="السعر يبدأ من" value="${esc(x.base_price)}"><button class="btn" data-a="price" data-id="${x.id}">حفظ السعر</button><button class="btn o" data-a="toggle" data-id="${x.id}" data-v="${x.is_active?'':'1'}">${x.is_active?'إخفاء من الموقع':'إظهار في الموقع'}</button></details>`).join('')}`;
+ const pages={orders:['📋','الطلبات',orders],customers:['👥','العملاء',customers],techs:['🛠️','الفنيين',techs],prices:['🏷️','الخدمات',prices]};
  const msg='<div id="msg" class="msg" role="alert"></div>';
- if(!pages[tab])return `<h2>لوحة الإدارة</h2>${fresh?`<p class="msg">🔔 ${fresh} طلب جديد مستني</p>`:''}<div class="tiles">${Object.entries(pages).map(([k,n])=>tile('tab',k,n[0],n[1],n[2])).join('')}${tile('refresh','','🔄','تحديث')}</div><p class="mute">💰 المحصل: ${v.filter(x=>x.payment_status==='paid').reduce((a,x)=>a+Number(x.amount),0)} ج.م</p>${msg}${out}`;
- return `<button class="btn o" data-a="tab" data-v="">→ لوحة الإدارة</button><h2>${pages[tab][0]} ${pages[tab][1]}</h2>${msg}${pages[tab][3]()}`}
+ if(pages[tab])return `<h2>${pages[tab][0]} ${pages[tab][1]}</h2>${msg}${pages[tab][2]()}`;
+ const todo=[['new','🔔','طلبات جديدة محتاجة تعيين فني'],['run','🚧','طلبات شغالة تتابعها'],['unpaid','💵','مهام خلصت ولسه ما اتحصلتش']].filter(x=>count(x[0]));
+ return `<h2>محتاج منك دلوقتي</h2>${todo.map(([k,i,n])=>`<button class="tile todo" data-a="go" data-v="${k}"><i>${i}</i><span>${n}</span><b>${count(k)}</b></button>`).join('')||none('✅ مفيش حاجة مستنياك.')}
+<div class="stats"><div><b>${l.length}</b>كل الطلبات</div><div><b>${t.length}</b>فنيين</div><div><b>${v.filter(x=>x.payment_status==='paid').reduce((a,x)=>a+Number(x.amount),0)}</b>محصل ج.م</div></div><button class="btn o" data-a="refresh">🔄 تحديث</button>${msg}${out}`}
 async function render(){const mine=++seq,r=route(),m=r.match(/^s(\d+)(?:-(\d+))?$/),priv={client,tech,admin}[r];let h;
  if(recovery)h='<form class="card" id="reset"><h2>كلمة مرور جديدة</h2><input id="pw" type="password" dir="ltr" aria-label="كلمة المرور الجديدة"><div id="msg" class="msg"></div><button class="btn">حفظ</button></form>';
  else if(priv){if(!user||(user.is_anonymous&&r!=='client'))h=login(r);else if(r==='admin'&&!isAdmin())h=none('هذه الصفحة للإدارة فقط.')+out;else{$('view').innerHTML=none('جارٍ التحميل...');try{h=await priv()}catch(e){h=none(friendly(e))+out}}}
@@ -173,7 +183,9 @@ async function render(){const mine=++seq,r=route(),m=r.match(/^s(\d+)(?:-(\d+))?
  $('view').innerHTML=h;if(r!==shown){shown=r;$('view').classList.remove('in');void $('view').offsetWidth;$('view').classList.add('in')}showProviders();if(flash){say(flash);flash=''}
  document.body.className=h.includes('class="splash"')?'w0':'';
  const cust=r==='home'||r==='client'||r==='areas'||!!m;
- $('nav').hidden=!cust;$('nav').innerHTML=cust?[['home','🏠','الخدمات'],['client','📋','طلباتي']].map(n=>`<a href="#${n[0]}" class="${r===n[0]?'on':''}"><b>${n[1]}</b>${n[2]}</a>`).join(''):''}
+ const adm=r==='admin'&&isAdmin()&&!recovery;
+ $('nav').hidden=!cust&&!adm;$('nav').innerHTML=cust?[['home','🏠','الخدمات'],['client','📋','طلباتي']].map(n=>`<a href="#${n[0]}" class="${r===n[0]?'on':''}"><b>${n[1]}</b>${n[2]}</a>`).join(''):adm?[['','🏠','الرئيسية'],['orders','📋','الطلبات'],['customers','👥','العملاء'],['techs','🛠️','الفنيين'],['prices','🏷️','الخدمات']].map(n=>`<button data-a="tab" data-v="${n[0]}" class="${tab===n[0]?'on':''}"><b>${n[1]}</b>${n[2]}</button>`).join(''):''}
+function loadServices(){return db.from('services').select('id,name,description,base_price').eq('is_active',true).order('created_at').then(({data,error})=>{services=(data||[]).sort((a,b)=>rank(a.name)-rank(b.name));servicesError=!!error;return render()})}
 async function setUser(u){if((u?.id||null)===(user?.id||null))return;user=u;profile=null;
  if(u){const {data}=await db.from('profiles').select('full_name,phone,role').eq('id',u.id).maybeSingle();profile=data;const ret=read('ret');if(ret){store('ret',null);const to=ret==='client'&&draft?.back?draft.back:ret;if(route()!==to){location.hash=to;return}}}render()}
 async function submit(f){
@@ -214,7 +226,11 @@ async function action(b){const a=b.dataset.a,id=b.dataset.id;
   store('ret',route());must(await db.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}}));return}
  if(a==='phone'){if(!(await external()).phone)return say('الدخول برقم الموبايل لم يُفعَّل بعد. استخدم الإيميل حاليًا.');$('otp').hidden=false;$('op').focus();return}
  if(a==='sw'){signup=!signup;return render()}
- if(a==='tab'){tab=b.dataset.v;return render()}
+ if(a==='tab'){tab=b.dataset.v;scrollTo(0,0);return render()}
+ if(a==='go'){tab='orders';filter=b.dataset.v;return render()}
+ if(a==='filter'){filter=b.dataset.v;return render()}
+ if(a==='price'||a==='toggle'){let change={is_active:!!b.dataset.v};if(a==='price'){const x=num($('bp'+id).value),n=Number(x);if(x!==''&&!(n>=0))return say('اكتب سعر صحيح.');change={base_price:x===''?null:n}}
+  if(!must(await db.from('services').update(change).eq('id',id).select('id')).length)throw new Error('denied');await loadServices();return say('تم الحفظ.')}
  if(a==='eye'){const i=$('pw'),show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'🙈 إخفاء كلمة المرور':'👁 إظهار كلمة المرور';return}
  if(a==='refresh')return render();
  if(a==='out'){if(user?.is_anonymous&&!confirm('لو خرجت مش هتشوف طلباتك كزائر تاني. متأكد؟'))return;must(await db.auth.signOut());keep(null);remember(null);await setUser(null);return}
@@ -233,7 +249,7 @@ addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 db.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;render()}setUser(s?.user||null)},0));
 if(oauthError){flash='لم يكتمل الدخول. حاول مرة أخرى.';location.hash='client'}
 render();
-db.from('services').select('id,name,description,base_price').eq('is_active',true).order('created_at').then(({data,error})=>{services=(data||[]).sort((a,b)=>rank(a.name)-rank(b.name));servicesError=!!error;render()});
+loadServices();
 })();
 </script>
 </body>
