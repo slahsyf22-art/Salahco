@@ -3,7 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SalahCo صلاحكو | أمان وثقة</title>
+<title>صلاحكو SalahCo | صيانة دش ورسيفر وشاشات وكاميرات في الإسكندرية</title>
+<link rel="canonical" href="https://salahco.vercel.app/">
+<meta property="og:title" content="صلاحكو SalahCo | أمان وثقة">
+<meta property="og:description" content="دش ورسيفرات وشاشات وكاميرات مراقبة وكهرباء وسباكة في الإسكندرية.">
+<meta property="og:url" content="https://salahco.vercel.app/">
+<meta property="og:image" content="https://salahco.vercel.app/logo.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HomeAndConstructionBusiness","name":"صلاحكو","alternateName":["SalahCo","Salah Co","صلاح كو"],"url":"https://salahco.vercel.app/","logo":"https://salahco.vercel.app/logo.jpg","image":"https://salahco.vercel.app/logo.jpg","telephone":["+201202028263","+201222625887"],"areaServed":"الإسكندرية","address":{"@type":"PostalAddress","addressLocality":"الإسكندرية","addressCountry":"EG"}}</script>
 <meta name="description" content="صلاحكو: كاميرات مراقبة ودش وشاشات وأجهزة منزلية وكهرباء وسباكة في الإسكندرية.">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
@@ -149,22 +155,29 @@ async function tech(){const me=must(await db.from('technicians').select('id').eq
 const day=v=>v?new Date(v).toLocaleDateString('ar-EG'):'';
 const callBtn=ph=>ph?`<a class="btn o" href="tel:${esc(ph)}">اتصال ${esc(ph)}</a>`:'';
 const history=l=>l.map(o=>`<div class="card"><div class="mute">${day(o.created_at)}</div>${head(o)}${price(o)}</div>`).join('')||'<p class="mute">لا توجد طلبات.</p>';
+async function manage(body){const {data,error}=await db.functions.invoke('create-technician',{body});if(!error)return data||{};const j=await error.context?.json?.().catch(()=>null);return{error:j?.error||'failed'}}
+const MERR={exists:'الإيميل ده مسجل بالفعل.',input:'راجع الاسم والرقم وكلمة المرور (8 أحرف على الأقل).'};
 const FILTERS={new:['جديدة',o=>o.status==='pending'],run:['شغالة',o=>!['pending','completed','cancelled'].includes(o.status)],unpaid:['مستنية تحصيل',(o,v)=>o.status==='completed'&&!v.some(x=>x.request_id===o.id)],done:['مكتملة',o=>o.status==='completed'],off:['ملغية',o=>o.status==='cancelled'],all:['الكل',()=>true]};
 const intl=ph=>'https://wa.me/2'+String(ph??'').replace(/\D/g,'');
 async function admin(){
- const [l,t,p,v,sv]=(await Promise.all([requests(),db.from('technicians').select('id,profile_id,specialty'),db.from('profiles').select('id,full_name,phone,role'),db.from('invoices').select('request_id,amount,payment_method,payment_status'),db.from('services').select('id,name,base_price,is_active').order('created_at')])).map(must);
+ const [l,t,p,v,sv]=(await Promise.all([requests(),db.from('technicians').select('id,profile_id,specialty,is_available'),db.from('profiles').select('id,full_name,phone,role'),db.from('invoices').select('request_id,amount,payment_method,payment_status'),db.from('services').select('id,name,base_price,is_active').order('created_at')])).map(must);
  const who=id=>p.find(x=>x.id===id)||{};
  const svn=id=>sv.find(x=>x.id===id)?.name||'خدمة';
  const opts=(o,sel)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${k===sel?' selected':''}>${n}</option>`).join('');
  const free=p.filter(x=>x.role==='customer'&&!t.some(y=>y.profile_id===x.id));
  const count=k=>l.filter(o=>FILTERS[k][1](o,v)).length;
  const card=o=>{const inv=v.find(x=>x.request_id===o.id),tc=t.find(x=>x.id===o.technician_id);return `<details class="card"${o.status==='pending'?' open':''}><summary><b>${esc(svn(o.service_id))}</b> · ${esc(o.customer_name)} <span class="pill">${ST[o.status]||esc(o.status)}</span></summary><div class="mute">${day(o.created_at)}<br>${esc(o.address)}<br>${esc(o.problem_description)}</div>${callBtn(o.customer_phone)}${waBtn(intl(o.customer_phone),'💬 واتساب العميل')}
-<label class="mute">الفني<select id="tc${o.id}"><option value="">لم يحدد</option>${t.map(x=>`<option value="${x.id}"${x.id===o.technician_id?' selected':''}>${esc(who(x.profile_id).full_name)}</option>`).join('')}</select></label><label class="mute">الحالة<select id="st${o.id}">${opts(ST,o.status)}</select></label><input id="ep${o.id}" inputmode="decimal" placeholder="السعر المبدئي" aria-label="السعر المبدئي" value="${esc(o.estimated_price)}"><input id="fp${o.id}" inputmode="decimal" placeholder="السعر النهائي" aria-label="السعر النهائي" value="${esc(o.final_price)}"><button class="btn" data-a="save" data-id="${o.id}">حفظ</button>
+<label class="mute">الفني<select id="tc${o.id}"><option value="">لم يحدد</option>${t.filter(x=>x.is_available!==false||x.id===o.technician_id).map(x=>`<option value="${x.id}"${x.id===o.technician_id?' selected':''}>${esc(who(x.profile_id).full_name)}</option>`).join('')}</select></label><label class="mute">الحالة<select id="st${o.id}">${opts(ST,o.status)}</select></label><input id="ep${o.id}" inputmode="decimal" placeholder="السعر المبدئي" aria-label="السعر المبدئي" value="${esc(o.estimated_price)}"><input id="fp${o.id}" inputmode="decimal" placeholder="السعر النهائي" aria-label="السعر النهائي" value="${esc(o.final_price)}"><button class="btn" data-a="save" data-id="${o.id}">حفظ</button>
 ${tc&&who(tc.profile_id).phone?waBtn(intl(who(tc.profile_id).phone)+'?text='+encodeURIComponent(['مهمة جديدة من صلاحكو',svn(o.service_id),o.problem_description,o.customer_name,o.customer_phone,o.address].join('\n')),'🛠️ ابعت المهمة للفني'):''}
 ${inv?`<p>الفاتورة: ${esc(inv.amount)} ج.م · مدفوعة ${PAY[inv.payment_method]||''}</p>`:o.final_price!=null?`<select id="pm${o.id}" aria-label="طريقة الدفع">${opts(PAY)}</select><button class="btn o" data-a="pay" data-id="${o.id}" data-v="${esc(o.final_price)}">تسجيل الدفع وإصدار الفاتورة</button>`:''}</details>`};
  const orders=()=>`<div class="chips">${Object.entries(FILTERS).map(([k,f])=>`<button class="chip${k===filter?' on':''}" data-a="filter" data-v="${k}">${f[0]} (${count(k)})</button>`).join('')}</div>${l.filter(o=>FILTERS[filter][1](o,v)).map(card).join('')||none('مفيش طلبات هنا.')}`;
  const customers=()=>free.map(x=>{const m=l.filter(o=>o.customer_id===x.id),last=m[0]||{};return `<details class="card"><summary><b>${esc(x.full_name||last.customer_name||'بدون اسم')}</b> · ${m.length} طلب${m.length?' · آخر طلب '+day(last.created_at):''}</summary>${callBtn(x.phone||last.customer_phone)}${history(m)}</details>`}).join('')||none('لا يوجد عملاء بعد.');
- const techs=()=>`${t.map(x=>{const m=l.filter(o=>o.technician_id===x.id),u=who(x.profile_id);return `<details class="card"><summary><b>${esc(u.full_name||'بدون اسم')}</b> · ${esc(x.specialty||'بدون تخصص')}</summary><p>مهام حالية: ${m.filter(o=>!['completed','cancelled'].includes(o.status)).length} · مكتملة: ${m.filter(o=>o.status==='completed').length}</p>${callBtn(u.phone)}${history(m)}</details>`}).join('')||none('لا يوجد فنيين بعد.')}
+ const emails=tab==='techs'?(await manage({action:'list'})).emails||{}:{};
+ const field=(id,label,val,extra='')=>`<label class="mute">${label}<input id="${id}" value="${esc(val)}" ${extra}></label>`;
+ const techCard=x=>{const m=l.filter(o=>o.technician_id===x.id),u=who(x.profile_id),on=x.is_available!==false;return `<details class="card"><summary><b>${esc(u.full_name||'بدون اسم')}</b> · ${esc(x.specialty||'بدون تخصص')} <span class="pill">${on?'شغال':'موقوف'}</span></summary><p class="mute" dir="ltr">${esc(emails[x.id])}</p><p>مهام حالية: ${m.filter(o=>!['completed','cancelled'].includes(o.status)).length} · مكتملة: ${m.filter(o=>o.status==='completed').length}</p>${callBtn(u.phone)}
+<form data-edit="${x.id}">${field('en'+x.id,'الاسم',u.full_name)}${field('ep2'+x.id,'الموبايل',u.phone,'type="tel" dir="ltr"')}${field('es'+x.id,'التخصص',x.specialty)}${field('em2'+x.id,'الإيميل',emails[x.id],'type="email" dir="ltr" autocomplete="off"')}${field('ew'+x.id,'كلمة مرور جديدة (سيبها فاضية لو مش هتغيرها)','','dir="ltr" autocomplete="off"')}<button class="btn">حفظ التعديلات</button></form>
+<button class="btn o" data-a="${on?'remove':'restore'}" data-id="${x.id}">${on?'⛔ إيقاف الفني':'✅ إرجاع الفني'}</button>${history(m)}</details>`};
+ const techs=()=>`${t.map(techCard).join('')||none('لا يوجد فنيين بعد.')}
 <form class="card" id="newt"><h2 style="margin-top:0">إضافة فني جديد</h2><input id="tn" placeholder="اسم الفني" aria-label="اسم الفني"><input id="tp" type="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-label="رقم الفني"><input id="ts" placeholder="التخصص" aria-label="التخصص"><input id="te" type="email" dir="ltr" placeholder="إيميل الفني" aria-label="إيميل الفني" autocomplete="off"><input id="tw" dir="ltr" placeholder="كلمة مرور (8 أحرف على الأقل)" aria-label="كلمة مرور الفني" autocomplete="off"><button class="btn">إنشاء حساب الفني</button></form>
 <details class="card"><summary class="mute">اعتماد حساب مسجل بالفعل كفني</summary><form id="addt"><select id="np" aria-label="الحساب"><option value="">اختر الحساب</option>${free.map(x=>`<option value="${x.id}">${esc(x.full_name)} · ${esc(x.phone)}</option>`).join('')}</select><input id="sp" placeholder="التخصص" aria-label="التخصص"><button class="btn">اعتماد كفني</button></form></details>`;
  const prices=()=>`<p class="mute">غيّر "يبدأ من" أو اخفي خدمة من الموقع. مفيش حاجة بتتمسح.</p>${sv.map(x=>`<details class="card"><summary><b>${esc(x.name)}</b> <span class="pill">${x.is_active?'ظاهرة':'مخفية'}</span></summary><input id="bp${x.id}" inputmode="decimal" placeholder="السعر يبدأ من (ج.م)" aria-label="السعر يبدأ من" value="${esc(x.base_price)}"><button class="btn" data-a="price" data-id="${x.id}">حفظ السعر</button><button class="btn o" data-a="toggle" data-id="${x.id}" data-v="${x.is_active?'':'1'}">${x.is_active?'إخفاء من الموقع':'إظهار في الموقع'}</button></details>`).join('')}`;
@@ -173,7 +186,7 @@ ${inv?`<p>الفاتورة: ${esc(inv.amount)} ج.م · مدفوعة ${PAY[inv.p
  if(pages[tab])return `<h2>${pages[tab][0]} ${pages[tab][1]}</h2>${msg}${pages[tab][2]()}`;
  const todo=[['new','🔔','طلبات جديدة محتاجة تعيين فني'],['run','🚧','طلبات شغالة تتابعها'],['unpaid','💵','مهام خلصت ولسه ما اتحصلتش']].filter(x=>count(x[0]));
  return `<h2>محتاج منك دلوقتي</h2>${todo.map(([k,i,n])=>`<button class="tile todo" data-a="go" data-v="${k}"><i>${i}</i><span>${n}</span><b>${count(k)}</b></button>`).join('')||none('✅ مفيش حاجة مستنياك.')}
-<div class="stats"><div><b>${l.length}</b>كل الطلبات</div><div><b>${t.length}</b>فنيين</div><div><b>${v.filter(x=>x.payment_status==='paid').reduce((a,x)=>a+Number(x.amount),0)}</b>محصل ج.م</div></div><button class="btn o" data-a="refresh">🔄 تحديث</button>${msg}${out}`}
+<div class="stats"><div><b>${l.length}</b>كل الطلبات</div><div><b>${t.filter(x=>x.is_available!==false).length}</b>فنيين</div><div><b>${v.filter(x=>x.payment_status==='paid').reduce((a,x)=>a+Number(x.amount),0)}</b>محصل ج.م</div></div><button class="btn o" data-a="refresh">🔄 تحديث</button>${msg}${out}`}
 async function render(){const mine=++seq,r=route(),m=r.match(/^s(\d+)(?:-(\d+))?$/),priv={client,tech,admin}[r];let h;
  if(recovery)h='<form class="card" id="reset"><h2>كلمة مرور جديدة</h2><input id="pw" type="password" dir="ltr" aria-label="كلمة المرور الجديدة"><div id="msg" class="msg"></div><button class="btn">حفظ</button></form>';
  else if(priv){if(!user||(user.is_anonymous&&r!=='client'))h=login(r);else if(r==='admin'&&!isAdmin())h=none('هذه الصفحة للإدارة فقط.')+out;else{$('view').innerHTML=none('جارٍ التحميل...');try{h=await priv()}catch(e){h=none(friendly(e))+out}}}
@@ -214,9 +227,10 @@ async function submit(f){
   remember({customer_name:row.customer_name,customer_phone:row.customer_phone,address:row.address});keep(null);flash='طلبك اتسجل. ابعت رسالة الواتساب عشان نأكده معاك.';go('client');location.href=waOrder({...row,problem_description:desc});return}
  if(f.id==='newt'){const body={full_name:$('tn').value.trim(),phone:num($('tp').value),specialty:$('ts').value.trim(),email:$('te').value.trim(),password:$('tw').value};
   if(!body.full_name||!okPhone(body.phone)||!body.email||body.password.length<8)return say('أكمل الاسم ورقم صحيح والإيميل وكلمة مرور 8 أحرف على الأقل.');
-  const {error}=await db.functions.invoke('create-technician',{body});
-  if(error){const j=await error.context?.json?.().catch(()=>null);return say(j?.error==='exists'?'الإيميل ده مسجل بالفعل.':'تعذر إنشاء الحساب. حاول مرة أخرى.')}
+  const r=await manage(body);if(r.error)return say(MERR[r.error]||'تعذر إنشاء الحساب. حاول مرة أخرى.');
   await render();return say('تم إنشاء حساب الفني. ابعتله الإيميل وكلمة المرور.')}
+ if(f.dataset.edit){const k=f.dataset.edit,r=await manage({action:'update',id:k,full_name:$('en'+k).value.trim(),phone:num($('ep2'+k).value),specialty:$('es'+k).value.trim(),email:$('em2'+k).value.trim(),password:$('ew'+k).value});
+  if(r.error)return say(MERR[r.error]||'تعذر الحفظ. حاول مرة أخرى.');await render();return say('تم الحفظ.')}
  if(f.id==='addt'){const id=$('np').value;if(!id)return say('اختر حسابًا.');
   must(await db.from('technicians').insert({profile_id:id,specialty:$('sp').value.trim()||null}));return render()}
  if(f.id==='reset'){if($('pw').value.length<6)return say('6 أحرف على الأقل.');must(await db.auth.updateUser({password:$('pw').value}));recovery=false;return go('client')}}
@@ -232,6 +246,8 @@ async function action(b){const a=b.dataset.a,id=b.dataset.id;
  if(a==='price'||a==='toggle'){let change={is_active:!!b.dataset.v};if(a==='price'){const x=num($('bp'+id).value),n=Number(x);if(x!==''&&!(n>=0))return say('اكتب سعر صحيح.');change={base_price:x===''?null:n}}
   if(!must(await db.from('services').update(change).eq('id',id).select('id')).length)throw new Error('denied');await loadServices();return say('تم الحفظ.')}
  if(a==='eye'){const i=$('pw'),show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'🙈 إخفاء كلمة المرور':'👁 إظهار كلمة المرور';return}
+ if(a==='remove'||a==='restore'){if(a==='remove'&&!confirm('الفني مش هيقدر يدخل، ومهامه المفتوحة هترجع قيد الانتظار. متأكد؟'))return;
+  const r=await manage({action:a,id});if(r.error)return say('تعذر تنفيذ العملية.');await render();return say('تم.')}
  if(a==='refresh')return render();
  if(a==='out'){if(user?.is_anonymous&&!confirm('لو خرجت مش هتشوف طلباتك كزائر تاني. متأكد؟'))return;must(await db.auth.signOut());keep(null);remember(null);await setUser(null);return}
  if(a==='forgot'){const email=$('em').value.trim();if(!email)return say('اكتب بريدك أولًا.');
