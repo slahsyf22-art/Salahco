@@ -88,6 +88,8 @@ const KIND=[[/كاميرا|إنتركم/,'cam',['تركيب كاميرات جد�
 [/./,'tool',['تركيب','صيانة وإصلاح','معاينة']]];
 const EMO=[[/رسيفر/,'📟'],[/مركزي/,'🏢'],[/ضبط الطبق/,'🎯'],[/تركيب كاميرات|كاميرا لا/,'📹'],[/تسجيل/,'💾'],[/موبايل/,'📱'],[/إنتركم/,'🔔'],[/طبق|الإشارة/,'📡'],[/القنوات|شاشة|صوت|خطوط/,'📺'],[/انقطاع/,'⚡'],[/مفاتيح/,'🔌'],[/نجف/,'💡'],[/لوحة/,'🎛️'],[/تسريب/,'💧'],[/انسداد/,'🚿'],[/حنفيات/,'🚰'],[/أدوات صحية/,'🛁'],[/موتور/,'⚙️'],[/تركيب|تأسيس/,'🧰'],[/دورية|ضبط/,'🗓️'],[/معاينة|عطل آخر/,'🔍'],[/./,'🛠️']];
 const emo=n=>EMO.find(e=>e[0].test(n))[1];
+const TOP=[/دش/,/شاش/,/كاميرا/,/كهرباء/,/سباكة/];
+const rank=n=>{const i=TOP.findIndex(r=>r.test(n));return i<0?TOP.length:i};
 const kind=n=>KIND.find(k=>k[0].test(n));
 const ST={pending:'قيد الانتظار',assigned:'تم تعيين فني',accepted:'الفني قبل المهمة',on_the_way:'في الطريق',in_progress:'جاري التنفيذ',awaiting_approval:'بانتظار اعتماد السعر',completed:'مكتمل',cancelled:'ملغي'};
 const PAY={cash:'نقدي',instapay:'InstaPay',wallet:'محفظة إلكترونية'};
@@ -116,7 +118,12 @@ const waOrder=o=>wa(['طلب جديد من موقع صلاحكو','الخدمة:
 const waBtn=(href,label)=>`<a class="btn" style="background:#25D366;color:#04210f" href="${esc(href)}">${label}</a>`;
 const contact='<h2>اتصل بنا</h2>'+waBtn('https://wa.me/201202028263','💬 كلمنا على واتساب')+'<a class="call" href="tel:01202028263">01202028263</a><a class="call" href="tel:01222625887">01222625887</a>';
 const welcome=()=>`<section class="splash"><div class="orb"><img id="slogo" src="logo.jpg" alt="شعار صلاحكو"></div><h1>Salah<span>Co</span></h1><p class="slog">أمان وثقة</p><p>كاميرات · دش · شاشات · أجهزة · كهرباء · سباكة</p><h2>أهلًا بيك.. أنت مين؟</h2><a class="pick gold" href="#home"><b>👤 أنا عميل</b><span>محتاج خدمة</span></a><a class="pick" href="#tech"><b>🛠️ أنا فني</b><span>داخل أشوف مهامي</span></a></section>`;
-const home=()=>`<section class="hero"><div class="pic" role="img" aria-label="فنار الإسكندرية"></div><div class="in"><h1>أمانك واتصالك وراحتك<em>حلولها عندنا</em></h1><div class="mute">حلول تثق فيها · الإسكندرية</div></div></section><div class="quick"><a href="${esc('https://wa.me/'+WA)}"><i>💬</i>واتساب</a><a href="tel:01202028263"><i>📞</i>اتصال</a><a href="#client"><i>📋</i>طلباتي</a><a href="#areas"><i>📍</i>مناطقنا</a></div><h2>محتاج إيه؟</h2>${services.length?`<div class="grid">${services.map((s,i)=>`<a class="svc" href="#s${i}">${icon(kind(s.name)[1])}${esc(s.name)}</a>`).join('')}</div>`:none(servicesError?'تعذر تحميل الخدمات. أعد تحميل الصفحة.':'جارٍ تحميل الخدمات...')}`;
+const svc=(s,i)=>`<a class="svc" href="#s${i}">${icon(kind(s.name)[1])}${esc(s.name)}</a>`;
+function main(){const top=[],more=[];services.forEach((s,i)=>(rank(s.name)<TOP.length?top:more).push(svc(s,i)));
+ const d=services.findIndex(s=>/دش/.test(s.name));
+ if(d>=0)top.splice(2,0,`<a class="svc" href="#s${d}-4">${icon('tv')}اشتراكات القنوات</a>`);
+ return `<div class="grid">${top.join('')}</div>${more.length?`<h2>أجهزة وخدمات أخرى</h2><div class="grid">${more.join('')}</div>`:''}`}
+const home=()=>`<section class="hero"><div class="pic" role="img" aria-label="فنار الإسكندرية"></div><div class="in"><h1>أمانك واتصالك وراحتك<em>حلولها عندنا</em></h1><div class="mute">حلول تثق فيها · الإسكندرية</div></div></section><div class="quick"><a href="${esc('https://wa.me/'+WA)}"><i>💬</i>واتساب</a><a href="tel:01202028263"><i>📞</i>اتصال</a><a href="#client"><i>📋</i>طلباتي</a><a href="#areas"><i>📍</i>مناطقنا</a></div><h2>محتاج إيه؟</h2>${services.length?main():none(servicesError?'تعذر تحميل الخدمات. أعد تحميل الصفحة.':'جارٍ تحميل الخدمات...')}`;
 const areas=()=>`<a class="mute" href="#home">→ الرئيسية</a><h2>مناطقنا</h2><div class="chips">${['ميامي (الفرع الرئيسي)','محمد نجيب','جليم','رشدي','سموحة','قريبًا: كامب شيزار'].map(a=>`<span>${a}</span>`).join('')}</div>${contact}`;
 function category(i){const s=services[i];return `<a class="mute" href="#home">→ كل الأقسام</a><div class="card" style="text-align:center"><div class="svc" style="border:0;background:none">${icon(kind(s.name)[1])}</div><h2 style="margin:0">${esc(s.name)}</h2><p class="mute">${esc(s.description)}</p>${s.base_price!=null?`<p>يبدأ من ${esc(s.base_price)} ج.م</p>`:''}</div><h2>اختار المطلوب</h2><div class="tiles">${kind(s.name)[2].map((n,j)=>`<a class="tile" href="#s${i}-${j}"><i>${emo(n)}</i>${n}</a>`).join('')}</div>`}
 function order(i,j){const s=services[i],sub=kind(s.name)[2][j],d=draft&&draft.service_id===s.id?draft:saved();
@@ -226,7 +233,7 @@ addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 db.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;render()}setUser(s?.user||null)},0));
 if(oauthError){flash='لم يكتمل الدخول. حاول مرة أخرى.';location.hash='client'}
 render();
-db.from('services').select('id,name,description,base_price').eq('is_active',true).order('created_at').then(({data,error})=>{services=data||[];servicesError=!!error;render()});
+db.from('services').select('id,name,description,base_price').eq('is_active',true).order('created_at').then(({data,error})=>{services=(data||[]).sort((a,b)=>rank(a.name)-rank(b.name));servicesError=!!error;render()});
 })();
 </script>
 </body>
