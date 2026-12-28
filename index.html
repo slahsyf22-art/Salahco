@@ -23,9 +23,9 @@ input,select,textarea{width:100%;padding:12px;margin-top:8px;border-radius:13px;
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}header img{width:46px;height:42px;border-radius:12px;object-fit:cover}
 .brand{display:flex;gap:10px;align-items:center;font-weight:900;font-size:21px;line-height:1.2}.brand span span{color:var(--gold2)}.brand small{display:block;font-size:11px;color:var(--mute)}
 .demo{font-size:11px;color:var(--mute);text-align:center;margin-bottom:8px}
-.hero{border:1px solid #d6b66b77;border-radius:26px;overflow:hidden;background:#0c1730;box-shadow:0 0 34px #2f9bff33}.hero .pic{height:190px;background:linear-gradient(transparent 45%,#0c1730),url(sky.jpg) center/cover}
+.hero{border:1px solid #d6b66b77;border-radius:26px;overflow:hidden;background:#0c1730;box-shadow:0 0 34px #2f9bff33}.hero .pic{height:130px;background:linear-gradient(transparent 45%,#0c1730),url(sky.jpg) center/cover}
 .hero .in{padding:0 18px 18px;text-align:center;margin-top:-28px;position:relative}.hero h1{margin:0;font-size:25px;line-height:1.6}.hero h1 em{font-style:normal;color:var(--gold2);display:block}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.svc{background:linear-gradient(170deg,#142649,#0b1427);border:1px solid var(--line);border-radius:18px;padding:12px 4px;text-align:center;font-weight:700;font-size:13px}.svc:active{border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.svc{background:linear-gradient(170deg,#142649,#0b1427);border:1px solid var(--line);border-radius:18px;padding:12px 4px;text-align:center;font-weight:700;font-size:13px}.svc:active{border-color:var(--gold)}.grid .svc:nth-child(3n+2) svg{stroke:#6cc4ff}.grid .svc:nth-child(3n) svg{stroke:#3fe0ae}
 .svc svg{width:34px;height:34px;fill:none;stroke:var(--gold2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 6px;filter:drop-shadow(0 0 6px #d6b66b66)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:13px;background:var(--card)}
 .call{display:block;text-align:center;border:1px solid var(--gold);border-radius:16px;padding:10px;margin-top:10px;font-weight:900;font-size:19px;direction:ltr}
@@ -41,6 +41,15 @@ body.w0 header,body.w0 .demo{display:none}
 .orb img{width:118px;height:118px;border-radius:50%;object-fit:cover;box-shadow:0 0 44px #2f9bffaa}
 .splash h1{font-size:46px;margin:14px 0 0;line-height:1.2;text-shadow:0 4px 22px #000}.splash h1 span{color:var(--gold2)}.slog{margin:0;color:var(--gold2);font-weight:900;font-size:20px}.splash p{text-shadow:0 2px 10px #000}.splash h2{margin:26px 0 12px}
 .pick{display:block;border:1px solid var(--blue);border-radius:22px;padding:16px;margin:12px auto;max-width:420px;background:#0f1d3ae6;box-shadow:0 0 24px #2f9bff44;animation:up .7s both}.pick b{display:block;font-size:22px}.pick.gold{background:linear-gradient(135deg,var(--gold2),#c59a3d);color:#1b1503;border-color:var(--gold2);box-shadow:0 0 30px #d6b66b66}
+#view.in{animation:up .3s ease-out}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:block;position:relative;width:100%;text-align:center;background:linear-gradient(170deg,#142649,#0b1427);border:1px solid var(--line);border-radius:20px;padding:16px 8px;font-weight:700;font-size:14px;transition:transform .12s,border-color .12s}
+.tile i{display:block;font-style:normal;font-size:34px;line-height:1.4}.tile em{position:absolute;top:8px;inset-inline-start:10px;font-style:normal;color:var(--gold2);font-weight:900}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0;text-align:center;font-size:12px;font-weight:700}
+.quick i{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 4px;border-radius:50%;font-style:normal;font-size:24px;background:var(--card);border:1px solid var(--line)}
+.svc{transition:transform .12s,border-color .12s}.svc:active,.tile:active,.quick a:active i{transform:scale(.94);border-color:var(--gold)}
+summary{cursor:pointer}
+@media(prefers-reduced-motion:reduce){#view.in{animation:none}.svc,.tile{transition:none}}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes up{from{opacity:0;transform:translateY(24px)}}
 @media(prefers-reduced-motion:reduce){.orb:before,.pick{animation:none}}
 </style>
@@ -77,6 +86,8 @@ const KIND=[[/كاميرا|إنتركم/,'cam',['تركيب كاميرات جد�
 [/سباكة/,'drop',['تسريب مياه','انسداد صرف','حنفيات وخلاطات','أدوات صحية','موتور المياه']],
 [/غسال|ثلاج|تكييف|سخان|بوتاجاز/,'home',['لا يعمل','صيانة دورية','تركيب','عطل آخر']],
 [/./,'tool',['تركيب','صيانة وإصلاح','معاينة']]];
+const EMO=[[/رسيفر/,'📟'],[/مركزي/,'🏢'],[/ضبط الطبق/,'🎯'],[/تركيب كاميرات|كاميرا لا/,'📹'],[/تسجيل/,'💾'],[/موبايل/,'📱'],[/إنتركم/,'🔔'],[/طبق|الإشارة/,'📡'],[/القنوات|شاشة|صوت|خطوط/,'📺'],[/انقطاع/,'⚡'],[/مفاتيح/,'🔌'],[/نجف/,'💡'],[/لوحة/,'🎛️'],[/تسريب/,'💧'],[/انسداد/,'🚿'],[/حنفيات/,'🚰'],[/أدوات صحية/,'🛁'],[/موتور/,'⚙️'],[/تركيب|تأسيس/,'🧰'],[/دورية|ضبط/,'🗓️'],[/معاينة|عطل آخر/,'🔍'],[/./,'🛠️']];
+const emo=n=>EMO.find(e=>e[0].test(n))[1];
 const kind=n=>KIND.find(k=>k[0].test(n));
 const ST={pending:'قيد الانتظار',assigned:'تم تعيين فني',accepted:'الفني قبل المهمة',on_the_way:'في الطريق',in_progress:'جاري التنفيذ',awaiting_approval:'بانتظار اعتماد السعر',completed:'مكتمل',cancelled:'ملغي'};
 const PAY={cash:'نقدي',instapay:'InstaPay',wallet:'محفظة إلكترونية'};
@@ -85,7 +96,7 @@ let draft=null;try{draft=JSON.parse(sessionStorage.getItem('draft'))}catch(e){}
 const keep=d=>{draft=d;try{sessionStorage.setItem('draft',JSON.stringify(d))}catch(e){}};
 const saved=()=>{try{return JSON.parse(localStorage.getItem('me'))||{}}catch(e){return{}}};
 const remember=v=>{try{v?localStorage.setItem('me',JSON.stringify(v)):localStorage.removeItem('me')}catch(e){}};
-let tab='orders';
+let tab='',shown='';
 const isAdmin=()=>['owner','admin','super_admin'].includes(profile?.role);
 const route=()=>location.hash.slice(1)||'welcome';
 const say=t=>{if($('msg'))$('msg').textContent=t};
@@ -105,8 +116,9 @@ const waOrder=o=>wa(['طلب جديد من موقع صلاحكو','الخدمة:
 const waBtn=(href,label)=>`<a class="btn" style="background:#25D366;color:#04210f" href="${esc(href)}">${label}</a>`;
 const contact='<h2>اتصل بنا</h2>'+waBtn('https://wa.me/201202028263','💬 كلمنا على واتساب')+'<a class="call" href="tel:01202028263">01202028263</a><a class="call" href="tel:01222625887">01222625887</a>';
 const welcome=()=>`<section class="splash"><div class="orb"><img id="slogo" src="logo.jpg" alt="شعار صلاحكو"></div><h1>Salah<span>Co</span></h1><p class="slog">أمان وثقة</p><p>كاميرات · دش · شاشات · أجهزة · كهرباء · سباكة</p><h2>أهلًا بيك.. أنت مين؟</h2><a class="pick gold" href="#home"><b>👤 أنا عميل</b><span>محتاج خدمة</span></a><a class="pick" href="#tech"><b>🛠️ أنا فني</b><span>داخل أشوف مهامي</span></a></section>`;
-const home=()=>`<section class="hero"><div class="pic" role="img" aria-label="فنار الإسكندرية"></div><div class="in"><h1>أمانك واتصالك وراحتك<em>حلولها عندنا</em></h1><div class="mute">حلول تثق فيها · الإسكندرية</div></div></section><h2>أقسام الخدمات</h2>${services.length?`<div class="grid">${services.map((s,i)=>`<a class="svc" href="#s${i}">${icon(kind(s.name)[1])}${esc(s.name)}</a>`).join('')}</div>`:none(servicesError?'تعذر تحميل الخدمات. أعد تحميل الصفحة.':'جارٍ تحميل الخدمات...')}<h2>مناطقنا</h2><div class="chips">${['ميامي (الفرع الرئيسي)','محمد نجيب','جليم','رشدي','سموحة','قريبًا: كامب شيزار'].map(a=>`<span>${a}</span>`).join('')}</div>${contact}`;
-function category(i){const s=services[i];return `<a class="mute" href="#home">→ كل الأقسام</a><div class="card" style="text-align:center"><div class="svc" style="border:0;background:none">${icon(kind(s.name)[1])}</div><h2 style="margin:0">${esc(s.name)}</h2><p class="mute">${esc(s.description)}</p>${s.base_price!=null?`<p>يبدأ من ${esc(s.base_price)} ج.م</p>`:''}</div>${kind(s.name)[2].map((n,j)=>`<a class="card row" href="#s${i}-${j}"><b>${n}</b><span class="pill">اطلب</span></a>`).join('')}`}
+const home=()=>`<section class="hero"><div class="pic" role="img" aria-label="فنار الإسكندرية"></div><div class="in"><h1>أمانك واتصالك وراحتك<em>حلولها عندنا</em></h1><div class="mute">حلول تثق فيها · الإسكندرية</div></div></section><div class="quick"><a href="${esc('https://wa.me/'+WA)}"><i>💬</i>واتساب</a><a href="tel:01202028263"><i>📞</i>اتصال</a><a href="#client"><i>📋</i>طلباتي</a><a href="#areas"><i>📍</i>مناطقنا</a></div><h2>محتاج إيه؟</h2>${services.length?`<div class="grid">${services.map((s,i)=>`<a class="svc" href="#s${i}">${icon(kind(s.name)[1])}${esc(s.name)}</a>`).join('')}</div>`:none(servicesError?'تعذر تحميل الخدمات. أعد تحميل الصفحة.':'جارٍ تحميل الخدمات...')}`;
+const areas=()=>`<a class="mute" href="#home">→ الرئيسية</a><h2>مناطقنا</h2><div class="chips">${['ميامي (الفرع الرئيسي)','محمد نجيب','جليم','رشدي','سموحة','قريبًا: كامب شيزار'].map(a=>`<span>${a}</span>`).join('')}</div>${contact}`;
+function category(i){const s=services[i];return `<a class="mute" href="#home">→ كل الأقسام</a><div class="card" style="text-align:center"><div class="svc" style="border:0;background:none">${icon(kind(s.name)[1])}</div><h2 style="margin:0">${esc(s.name)}</h2><p class="mute">${esc(s.description)}</p>${s.base_price!=null?`<p>يبدأ من ${esc(s.base_price)} ج.م</p>`:''}</div><h2>اختار المطلوب</h2><div class="tiles">${kind(s.name)[2].map((n,j)=>`<a class="tile" href="#s${i}-${j}"><i>${emo(n)}</i>${n}</a>`).join('')}</div>`}
 function order(i,j){const s=services[i],sub=kind(s.name)[2][j],d=draft&&draft.service_id===s.id?draft:saved();
  return `<a class="mute" href="#s${i}">→ ${esc(s.name)}</a><div class="card"><h2 style="margin:0">${sub}</h2><p class="mute">تُؤكد التكلفة معك قبل التنفيذ.</p></div><form class="card" id="order" data-i="${i}" data-j="${j}"><input id="nm" placeholder="الاسم" aria-label="الاسم" value="${esc(d.customer_name||profile?.full_name)}"><input id="ph" type="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-label="رقم الموبايل" value="${esc(d.customer_phone||profile?.phone)}"><input id="ad" placeholder="المنطقة والعنوان بالتفصيل" aria-label="العنوان" value="${esc(d.address)}"><textarea id="de" placeholder="وصف العطل" aria-label="وصف العطل">${esc(d.note)}</textarea><div id="msg" class="msg" role="alert"></div><button class="btn">تأكيد الطلب</button></form>`}
 function login(who){const admin=who==='admin',n=signup&&who==='client';return `${who==='client'?`<div class="card" id="quick" style="display:none"><h2 style="margin-top:0">${admin?'دخول الإدارة':who==='tech'?'دخول الفني':'دخول العميل'}</h2><p class="mute">اختار الطريقة الأسهل ليك</p><button type="button" class="btn" data-a="oauth" data-p="google" data-k="google" style="display:none">المتابعة بحساب Google</button><button type="button" class="btn o" data-a="oauth" data-p="apple" data-k="apple" style="display:none">المتابعة بحساب Apple (iCloud)</button><button type="button" class="btn o" data-a="phone" data-k="phone" style="display:none">المتابعة برقم الموبايل</button></div>`:''}
@@ -132,24 +144,28 @@ async function admin(){
  const who=id=>p.find(x=>x.id===id)||{};
  const opts=(o,sel)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${k===sel?' selected':''}>${n}</option>`).join('');
  const free=p.filter(x=>x.role==='customer'&&!t.some(y=>y.profile_id===x.id));
- const orders=()=>l.map(o=>{const inv=v.find(x=>x.request_id===o.id);return `<div class="card">${head(o)}<div>${esc(o.customer_name)}</div>${callBtn(o.customer_phone)}
+ const orders=()=>l.map(o=>{const inv=v.find(x=>x.request_id===o.id);return `<details class="card"${o.status==='pending'?' open':''}><summary><b>${esc(sname(o.service_id))}</b> · ${esc(o.customer_name)} <span class="pill">${ST[o.status]||esc(o.status)}</span></summary><div class="mute">${esc(o.address)}<br>${esc(o.problem_description)}</div>${callBtn(o.customer_phone)}
 <label class="mute">الفني<select id="tc${o.id}"><option value="">لم يحدد</option>${t.map(x=>`<option value="${x.id}"${x.id===o.technician_id?' selected':''}>${esc(who(x.profile_id).full_name)}</option>`).join('')}</select></label><input id="fp${o.id}" inputmode="decimal" placeholder="السعر النهائي" aria-label="السعر النهائي" value="${esc(o.final_price)}"><details><summary class="mute">تغيير الحالة أو السعر المبدئي</summary><select id="st${o.id}" aria-label="الحالة">${opts(ST,o.status)}</select><input id="ep${o.id}" inputmode="decimal" placeholder="السعر المبدئي" aria-label="السعر المبدئي" value="${esc(o.estimated_price)}"></details><button class="btn" data-a="save" data-id="${o.id}">حفظ</button>
-${inv?`<p>الفاتورة: ${esc(inv.amount)} ج.م · مدفوعة ${PAY[inv.payment_method]||''}</p>`:o.final_price!=null?`<select id="pm${o.id}" aria-label="طريقة الدفع">${opts(PAY)}</select><button class="btn o" data-a="pay" data-id="${o.id}" data-v="${esc(o.final_price)}">تسجيل الدفع وإصدار الفاتورة</button>`:''}</div>`}).join('')||none('لا توجد طلبات.');
+${inv?`<p>الفاتورة: ${esc(inv.amount)} ج.م · مدفوعة ${PAY[inv.payment_method]||''}</p>`:o.final_price!=null?`<select id="pm${o.id}" aria-label="طريقة الدفع">${opts(PAY)}</select><button class="btn o" data-a="pay" data-id="${o.id}" data-v="${esc(o.final_price)}">تسجيل الدفع وإصدار الفاتورة</button>`:''}</details>`}).join('')||none('لا توجد طلبات.');
  const customers=()=>free.map(x=>{const m=l.filter(o=>o.customer_id===x.id),last=m[0]||{};return `<details class="card"><summary><b>${esc(x.full_name||last.customer_name||'بدون اسم')}</b> · ${m.length} طلب${m.length?' · آخر طلب '+day(last.created_at):''}</summary>${callBtn(x.phone||last.customer_phone)}${history(m)}</details>`}).join('')||none('لا يوجد عملاء بعد.');
  const techs=()=>`${t.map(x=>{const m=l.filter(o=>o.technician_id===x.id),u=who(x.profile_id);return `<details class="card"><summary><b>${esc(u.full_name||'بدون اسم')}</b> · ${esc(x.specialty||'بدون تخصص')}</summary><p>مهام حالية: ${m.filter(o=>!['completed','cancelled'].includes(o.status)).length} · مكتملة: ${m.filter(o=>o.status==='completed').length}</p>${callBtn(u.phone)}${history(m)}</details>`}).join('')||none('لا يوجد فنيين بعد.')}
 <form class="card" id="newt"><h2 style="margin-top:0">إضافة فني جديد</h2><input id="tn" placeholder="اسم الفني" aria-label="اسم الفني"><input id="tp" type="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-label="رقم الفني"><input id="ts" placeholder="التخصص" aria-label="التخصص"><input id="te" type="email" dir="ltr" placeholder="إيميل الفني" aria-label="إيميل الفني" autocomplete="off"><input id="tw" dir="ltr" placeholder="كلمة مرور (8 أحرف على الأقل)" aria-label="كلمة مرور الفني" autocomplete="off"><button class="btn">إنشاء حساب الفني</button></form>
 <details class="card"><summary class="mute">اعتماد حساب مسجل بالفعل كفني</summary><form id="addt"><select id="np" aria-label="الحساب"><option value="">اختر الحساب</option>${free.map(x=>`<option value="${x.id}">${esc(x.full_name)} · ${esc(x.phone)}</option>`).join('')}</select><input id="sp" placeholder="التخصص" aria-label="التخصص"><button class="btn">اعتماد كفني</button></form></details>`;
- const pages={orders:['الطلبات',orders],customers:['العملاء',customers],techs:['الفنيين',techs]};
- return `<h2>لوحة الإدارة</h2><div class="stats"><div><b>${l.length}</b>طلبات</div><div><b>${free.length}</b>عملاء</div><div><b>${t.length}</b>فنيين</div></div><p class="mute">المحصل: ${v.filter(x=>x.payment_status==='paid').reduce((a,x)=>a+Number(x.amount),0)} ج.م</p><div class="stats">${Object.entries(pages).map(([k,n])=>`<button class="btn${k===tab?'':' o'}" data-a="tab" data-v="${k}">${n[0]}</button>`).join('')}</div><button class="btn o" data-a="refresh">تحديث</button><div id="msg" class="msg" role="alert"></div>${pages[tab][1]()}${out}`}
+ const fresh=l.filter(o=>o.status==='pending').length;
+ const pages={orders:['📋','الطلبات',l.length,orders],customers:['👥','العملاء',free.length,customers],techs:['🛠️','الفنيين',t.length,techs]};
+ const tile=(a,v,i,n,c)=>`<button class="tile" data-a="${a}" data-v="${v}"><i>${i}</i>${n}${c?`<em>${c}</em>`:''}</button>`;
+ const msg='<div id="msg" class="msg" role="alert"></div>';
+ if(!pages[tab])return `<h2>لوحة الإدارة</h2>${fresh?`<p class="msg">🔔 ${fresh} طلب جديد مستني</p>`:''}<div class="tiles">${Object.entries(pages).map(([k,n])=>tile('tab',k,n[0],n[1],n[2])).join('')}${tile('refresh','','🔄','تحديث')}</div><p class="mute">💰 المحصل: ${v.filter(x=>x.payment_status==='paid').reduce((a,x)=>a+Number(x.amount),0)} ج.م</p>${msg}${out}`;
+ return `<button class="btn o" data-a="tab" data-v="">→ لوحة الإدارة</button><h2>${pages[tab][0]} ${pages[tab][1]}</h2>${msg}${pages[tab][3]()}`}
 async function render(){const mine=++seq,r=route(),m=r.match(/^s(\d+)(?:-(\d+))?$/),priv={client,tech,admin}[r];let h;
  if(recovery)h='<form class="card" id="reset"><h2>كلمة مرور جديدة</h2><input id="pw" type="password" dir="ltr" aria-label="كلمة المرور الجديدة"><div id="msg" class="msg"></div><button class="btn">حفظ</button></form>';
  else if(priv){if(!user||(user.is_anonymous&&r!=='client'))h=login(r);else if(r==='admin'&&!isAdmin())h=none('هذه الصفحة للإدارة فقط.')+out;else{$('view').innerHTML=none('جارٍ التحميل...');try{h=await priv()}catch(e){h=none(friendly(e))+out}}}
  else if(m&&services[m[1]]){const i=+m[1],j=m[2];h=j!=null&&kind(services[i].name)[2][j]?order(i,+j):category(i)}
- else h=r==='home'?home():welcome();
+ else h=r==='home'?home():r==='areas'?areas():welcome();
  if(mine!==seq)return;
- $('view').innerHTML=h;showProviders();if(flash){say(flash);flash=''}
+ $('view').innerHTML=h;if(r!==shown){shown=r;$('view').classList.remove('in');void $('view').offsetWidth;$('view').classList.add('in')}showProviders();if(flash){say(flash);flash=''}
  document.body.className=h.includes('class="splash"')?'w0':'';
- const cust=r==='home'||r==='client'||!!m;
+ const cust=r==='home'||r==='client'||r==='areas'||!!m;
  $('nav').hidden=!cust;$('nav').innerHTML=cust?[['home','🏠','الخدمات'],['client','📋','طلباتي']].map(n=>`<a href="#${n[0]}" class="${r===n[0]?'on':''}"><b>${n[1]}</b>${n[2]}</a>`).join(''):''}
 async function setUser(u){if((u?.id||null)===(user?.id||null))return;user=u;profile=null;
  if(u){const {data}=await db.from('profiles').select('full_name,phone,role').eq('id',u.id).maybeSingle();profile=data;const ret=read('ret');if(ret){store('ret',null);const to=ret==='client'&&draft?.back?draft.back:ret;if(route()!==to){location.hash=to;return}}}render()}
