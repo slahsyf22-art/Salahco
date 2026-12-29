@@ -435,6 +435,22 @@
     }
   }
 
+  $('googleAuth').addEventListener('click', async () => {
+    const button = $('googleAuth');
+    clearMessage('authMessage');
+    setLoading(button, true, 'جارٍ التحويل إلى Google...');
+    try {
+      const { error } = await client.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin }
+      });
+      if (error) throw error;
+    } catch (error) {
+      setLoading(button, false);
+      showMessage('authMessage', error.message || 'تعذر بدء تسجيل الدخول باستخدام Google. حاول مرة أخرى.', 'err');
+    }
+  });
+
   $('authForm').addEventListener('submit', async (event) => {
     event.preventDefault();
     clearMessage('authMessage');
