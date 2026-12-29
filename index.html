@@ -135,15 +135,9 @@
         <div class="tabs" role="tablist" aria-label="الدخول أو إنشاء حساب"><button class="tab active" id="loginTab" type="button" role="tab" aria-selected="true">تسجيل الدخول</button><button class="tab" id="signupTab" type="button" role="tab" aria-selected="false">حساب جديد</button></div>
         <form id="authForm">
           <div id="nameField" class="field hidden"><label for="fullName">الاسم بالكامل</label><input id="fullName" autocomplete="name" placeholder="اكتب اسمك بالكامل" /></div>
-          <div id="phoneField" class="field"><label for="phone">رقم الهاتف</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="+20 1XXXXXXXXX" required /><small class="field-help">اكتب رقمك المصري، وسنرسل لك رمز تحقق برسالة SMS.</small></div>
-          <div id="otpField" class="field hidden"><label for="otpCode">رمز التحقق</label><input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" dir="ltr" placeholder="••••••" /><small class="field-help">أدخل الرمز المكوّن من 6 أرقام الذي وصلك على هاتفك.</small></div>
-          <div class="actions"><button class="button primary" id="authSubmit" type="submit">إرسال رمز التحقق</button><button class="button secondary hidden" id="resendOtp" type="button">إعادة إرسال الرمز</button></div>
-        </form>
-        <div class="legacy-access"><button id="legacyToggle" type="button">لديك حساب قديم؟ الدخول بالبريد مؤقتًا</button></div>
-        <form id="legacyAuthForm" class="legacy-form hidden">
-          <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" inputmode="email" dir="ltr" /></div>
-          <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" minlength="6" autocomplete="current-password" dir="ltr" /></div>
-          <button class="button secondary" id="legacySubmit" type="submit">الدخول للحساب الحالي</button>
+          <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" inputmode="email" dir="ltr" placeholder="name@example.com" required /></div>
+          <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" minlength="8" autocomplete="current-password" dir="ltr" placeholder="8 أحرف على الأقل" required /></div>
+          <div class="actions"><button class="button primary" id="authSubmit" type="submit">تسجيل الدخول</button></div>
         </form>
       </div>
       <div id="signedIn" class="hidden"><div class="signed-line"><div>مرحبًا، <strong id="userName">بك</strong></div><button class="button secondary" id="logout" type="button">تسجيل الخروج</button></div></div>
@@ -200,32 +194,17 @@
     el.textContent = '';
     el.className = 'message';
   }
-  let authStep = 'phone';
   function setMode(next) {
     mode = next;
-    authStep = 'phone';
     $('loginTab').classList.toggle('active', mode === 'login');
     $('signupTab').classList.toggle('active', mode === 'signup');
     $('loginTab').setAttribute('aria-selected', String(mode === 'login'));
     $('signupTab').setAttribute('aria-selected', String(mode === 'signup'));
     $('nameField').classList.toggle('hidden', mode !== 'signup');
-    $('phoneField').classList.remove('hidden');
-    $('otpField').classList.add('hidden');
-    $('resendOtp').classList.add('hidden');
     $('fullName').required = mode === 'signup';
-    $('phone').required = true;
-    $('otpCode').required = false;
-    $('authSubmit').textContent = 'إرسال رمز التحقق';
-    $('phone').disabled = false;
-    $('otpCode').value = '';
+    $('password').autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
+    $('authSubmit').textContent = mode === 'signup' ? 'إنشاء الحساب' : 'تسجيل الدخول';
     clearMessage('authMessage');
-  }
-  function normalizeEgyptPhone(value) {
-    let phone = String(value || '').replace(/[\s().-]/g, '');
-    if (/^01[0125][0-9]{8}$/.test(phone)) phone = '+2' + phone;
-    else if (/^201[0125][0-9]{8}$/.test(phone)) phone = '+' + phone;
-    if (!/^\+201[0125][0-9]{8}$/.test(phone)) throw new Error('اكتب رقم هاتف مصري صحيحًا يبدأ بـ +20 أو 01.');
-    return phone;
   }
   function setLoading(button, loading, label) {
     button.disabled = loading;
@@ -253,11 +232,6 @@
   }
   $('loginTab').addEventListener('click', () => setMode('login'));
   $('signupTab').addEventListener('click', () => setMode('signup'));
-  $('legacyToggle').addEventListener('click', () => {
-    $('legacyAuthForm').classList.toggle('hidden');
-    $('legacyToggle').textContent = $('legacyAuthForm').classList.contains('hidden')
-      ? 'لديك حساب قديم؟ الدخول بالبريد مؤقتًا' : 'إخفاء الدخول القديم';
-  });
   $('headerAuth').addEventListener('click', () => $('account').scrollIntoView({behavior: 'smooth'}));
   $('year').textContent = new Date().getFullYear();
 
@@ -442,75 +416,40 @@
     event.preventDefault();
     clearMessage('authMessage');
     const submit = $('authSubmit');
-    setLoading(submit, true, authStep === 'phone' ? 'جارٍ إرسال الرمز...' : 'جارٍ التحقق...');
+    setLoading(submit, true, mode === 'signup' ? 'جارٍ إنشاء الحساب...' : 'جارٍ تسجيل الدخول...');
     try {
-      if (authStep === 'phone') {
-        const phone = normalizeEgyptPhone($('phone').value);
+      const email = $('email').value.trim().toLowerCase();
+      const password = $('password').value;
+      if (!email) throw new Error('أدخل بريدك الإلكتروني.');
+      if (password.length < 8) throw new Error('كلمة المرور يجب ألا تقل عن 8 أحرف.');
+      if (mode === 'signup') {
         const full_name = $('fullName').value.trim();
-        if (mode === 'signup' && !full_name) throw new Error('اكتب اسمك بالكامل لإكمال إنشاء الحساب.');
-        const {error} = await client.auth.signInWithOtp({
-          phone,
-          options: { shouldCreateUser: mode === 'signup', data: { full_name, phone } }
+        if (!full_name) throw new Error('اكتب اسمك بالكامل لإكمال إنشاء الحساب.');
+        const {data, error} = await client.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name } }
         });
         if (error) throw error;
-        $('phone').value = phone;
-        $('phone').disabled = true;
-        $('phoneField').classList.add('hidden');
-        $('nameField').classList.add('hidden');
-        $('otpField').classList.remove('hidden');
-        $('otpCode').required = true;
-        $('resendOtp').classList.remove('hidden');
-        authStep = 'otp';
-        submit.textContent = 'تأكيد الرمز والدخول';
-        showMessage('authMessage', 'تم طلب رمز التحقق. أدخل الرمز المرسل إلى هاتفك.', 'info');
+        if (data.session) {
+          setSignedIn(data.user);
+          showMessage('authMessage', 'تم إنشاء الحساب وتسجيل الدخول بنجاح.', 'ok');
+        } else {
+          showMessage('authMessage', 'تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيده ثم سجّل الدخول.', 'info');
+          setMode('login');
+        }
       } else {
-        const phone = normalizeEgyptPhone($('phone').value);
-        const token = $('otpCode').value.trim();
-        if (!/^[0-9]{6}$/.test(token)) throw new Error('أدخل رمز التحقق المكوّن من 6 أرقام.');
-        const {data, error} = await client.auth.verifyOtp({phone, token, type: 'sms'});
+        const {data, error} = await client.auth.signInWithPassword({email, password});
         if (error) throw error;
         setSignedIn(data.user);
-        showMessage('authMessage', 'تم التحقق من رقم الهاتف وتسجيل الدخول بنجاح.', 'ok');
+        showMessage('authMessage', 'تم تسجيل الدخول بنجاح.', 'ok');
       }
     } catch (error) {
-      const message = error.message || 'تعذر إكمال التحقق. حاول مرة أخرى.';
-      const providerHint = /sms|phone|provider|twilio|not enabled|disabled/i.test(message)
-        ? ' يلزم تفعيل مزود رسائل SMS وإعداداته في Supabase قبل استقبال رموز الدخول.'
-        : '';
-      showMessage('authMessage', message + providerHint, 'err');
+      showMessage('authMessage', error.message || 'تعذر إكمال العملية. حاول مرة أخرى.', 'err');
     } finally {
       setLoading(submit, false);
-      if (authStep === 'otp') submit.textContent = 'تأكيد الرمز والدخول';
+      submit.textContent = mode === 'signup' ? 'إنشاء الحساب' : 'تسجيل الدخول';
     }
-  });
-  $('resendOtp').addEventListener('click', async () => {
-    const button = $('resendOtp');
-    setLoading(button, true, 'جارٍ إعادة الإرسال...');
-    try {
-      const phone = normalizeEgyptPhone($('phone').value);
-      const {error} = await client.auth.signInWithOtp({phone, options: {shouldCreateUser: mode === 'signup'}});
-      if (error) throw error;
-      showMessage('authMessage', 'تم طلب إرسال رمز جديد.', 'info');
-    } catch (error) {
-      showMessage('authMessage', error.message || 'تعذر إعادة إرسال الرمز.', 'err');
-    } finally { setLoading(button, false); }
-  });
-  $('legacyAuthForm').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const submit = $('legacySubmit');
-    clearMessage('authMessage');
-    setLoading(submit, true, 'جارٍ الدخول...');
-    try {
-      const {data, error} = await client.auth.signInWithPassword({
-        email: $('email').value.trim(),
-        password: $('password').value
-      });
-      if (error) throw error;
-      setSignedIn(data.user);
-      showMessage('authMessage', 'تم الدخول للحساب الحالي. سنبقي هذا المسار مؤقتًا لحماية الحسابات القديمة حتى ربط أرقامها.', 'ok');
-    } catch (error) {
-      showMessage('authMessage', error.message || 'تعذر الدخول للحساب الحالي.', 'err');
-    } finally { setLoading(submit, false); }
   });
 
   $('logout').addEventListener('click', async () => {
@@ -522,13 +461,7 @@
       setSignedIn(null);
       showMessage('authMessage', 'تم تسجيل الخروج.', 'ok');
       setMode('login');
-      $('phone').disabled = false;
-      $('otpCode').value = '';
-      $('otpCode').required = false;
-      $('phoneField').classList.remove('hidden');
-      $('otpField').classList.add('hidden');
-      $('resendOtp').classList.add('hidden');
-      $('authSubmit').textContent = 'إرسال رمز التحقق';
+      $('password').value = '';
     } catch (error) {
       showMessage('authMessage', error.message || 'تعذر تسجيل الخروج. حاول مرة أخرى.', 'err');
     } finally {
