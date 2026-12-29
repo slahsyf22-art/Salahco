@@ -99,7 +99,8 @@
     .service-card h3{color:#f7e6bc;font-size:17px}.service-card p{line-height:1.9}.service-icon{width:52px;height:52px;border-radius:17px;background:linear-gradient(145deg,#d8ae4a22,#00d58a10);border-color:#d9b35455;color:#ffe09a;box-shadow:inset 0 1px 0 #ffffff18,0 8px 22px #0004}
     .service-cta{position:relative;z-index:1;margin-top:14px;width:100%;min-height:43px;border:1px solid #d9b35477;border-radius:12px;background:linear-gradient(135deg,#ffe49a,#d99d2e);color:#17140d;font:inherit;font-weight:900;cursor:pointer;transition:transform .2s,box-shadow .2s}.service-cta:hover{transform:translateY(-2px);box-shadow:0 9px 25px #dba63c2b}
     @media(max-width:620px){.auth-brandline{margin-bottom:15px}.auth-premium{padding:17px}.service-card{min-height:unset}}
-  </style>
+  .social-auth-divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:#a8b2bd;font-size:12px}.social-auth-divider:before,.social-auth-divider:after{content:"";height:1px;flex:1;background:#ffffff20}.social-auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.social-auth-button{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:9px}.social-auth-button span{font-size:18px;font-weight:900}@media(max-width:420px){.social-auth-actions{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
@@ -138,6 +139,11 @@
           <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" inputmode="email" dir="ltr" placeholder="name@example.com" required /></div>
           <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" minlength="8" autocomplete="current-password" dir="ltr" placeholder="8 أحرف على الأقل" required /></div>
           <div class="actions"><button class="button primary" id="authSubmit" type="submit">تسجيل الدخول</button></div>
+          <div class="social-auth-divider"><span>أو تابع بسهولة باستخدام</span></div>
+          <div class="social-auth-actions">
+            <button class="button secondary social-auth-button" id="googleAuth" type="button"><span aria-hidden="true">G</span> المتابعة باستخدام Google</button>
+            <button class="button secondary social-auth-button" id="appleAuth" type="button"><span aria-hidden="true"></span> المتابعة باستخدام Apple</button>
+          </div>
         </form>
       </div>
       <div id="signedIn" class="hidden"><div class="signed-line"><div>مرحبًا، <strong id="userName">بك</strong></div><button class="button secondary" id="logout" type="button">تسجيل الخروج</button></div></div>
@@ -232,6 +238,23 @@
   }
   $('loginTab').addEventListener('click', () => setMode('login'));
   $('signupTab').addEventListener('click', () => setMode('signup'));
+  async function signInWithProvider(provider, buttonId) {
+    const button = $(buttonId);
+    clearMessage('authMessage');
+    setLoading(button, true, 'جارٍ تحويلك...');
+    try {
+      const {error} = await client.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: window.location.origin + window.location.pathname }
+      });
+      if (error) throw error;
+    } catch (error) {
+      showMessage('authMessage', error.message || 'تعذر بدء تسجيل الدخول. تحقق من تفعيل مزود الخدمة في Supabase.', 'err');
+      setLoading(button, false);
+    }
+  }
+  $('googleAuth').addEventListener('click', () => signInWithProvider('google', 'googleAuth'));
+  $('appleAuth').addEventListener('click', () => signInWithProvider('apple', 'appleAuth'));
   $('headerAuth').addEventListener('click', () => $('account').scrollIntoView({behavior: 'smooth'}));
   $('year').textContent = new Date().getFullYear();
 
