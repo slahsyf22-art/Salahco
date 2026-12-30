@@ -14,7 +14,7 @@
 <meta name="description" content="صلاحكو: كاميرات مراقبة ودش وشاشات وأجهزة منزلية وكهرباء وسباكة في الإسكندرية.">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0B1220;--card:#0f1a30;--line:#24385e;--text:#f4f7fc;--mute:#a5b6d4;--gold:#D6B66B;--gold2:#f6dc8e;--blue:#2f9bff;--em:#10B981}
+:root{color-scheme:dark;--bg:#0a1628;--card:#132743;--line:#24385e;--text:#f4f7fc;--mute:#a5b6d4;--gold:#f5c518;--gold2:#f5c518;--blue:#2f9bff;--em:#10B981}
 *{box-sizing:border-box}body{margin:0;font:15px/1.8 Cairo,system-ui,sans-serif;color:var(--text);background:radial-gradient(circle at 100% 0,#1557b055,transparent 28rem),radial-gradient(circle at 0 60%,#d6b66b1a,transparent 24rem),repeating-linear-gradient(135deg,#ffffff05 0 1px,transparent 1px 22px),var(--bg);min-height:100vh}
 .w{max-width:620px;margin:auto;padding:12px 14px 110px}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:var(--text)}button{cursor:pointer}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 h2{font-size:20px;margin:24px 0 10px}.mute{color:var(--mute);font-size:13px}
@@ -60,6 +60,16 @@ summary{cursor:pointer}
 .chip{border:1px solid var(--line);border-radius:99px;padding:5px 12px;background:var(--card);font-size:13px}.chip.on{border-color:var(--gold);color:var(--gold2);font-weight:900}
 .todo{display:flex;align-items:center;gap:12px;text-align:start;margin-bottom:8px;border-color:#d6b66b88}.todo i{font-size:28px}.todo span{flex:1}.todo b{font-size:24px;color:var(--gold2)}
 nav button{flex:1;background:none;border:0;border-radius:12px;padding:5px;font-size:12px;font-weight:700;color:var(--mute)}nav button.on{color:var(--gold2);background:#d6b66b1a}
+header{position:sticky;top:0;z-index:20;background:#0a1628f2;padding:8px 0;border-bottom:1px solid #f5c51826}
+.hbtn{font-size:13px;font-weight:700;border-radius:99px;padding:3px 12px;background:#25D366;color:#04210f}.hbtn.o{background:none;border:1px solid var(--gold);color:var(--gold)}
+.lead{text-align:center;padding:30px 4px 6px;background:radial-gradient(ellipse at center,#1b3458,transparent 70%)}.lead h1{margin:0;font-size:25px;line-height:1.6}.lead h1 span{display:block;color:var(--gold)}.lead p{color:var(--mute);margin:8px 0 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .btn{margin:0}
+.title{text-align:center;color:var(--gold);margin:30px 0 14px}
+.svc small{display:block;color:var(--gold);font-weight:400;font-size:12px}
+#order label{display:block;margin-top:12px;font-size:13px;color:var(--mute)}#order label :is(input,select,textarea){margin-top:4px}
+footer{text-align:center;margin-top:30px;border-top:1px solid #f5c51822;padding-top:18px}
+nav .cta{background:var(--gold);color:#0a1628}nav .wa{background:#25D366;color:#04210f}
+@media(max-width:600px){.hbtn.o{display:none}}.hlinks{gap:8px;white-space:nowrap}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes up{from{opacity:0;transform:translateY(24px)}}
 @media(prefers-reduced-motion:reduce){.orb:before,.pick{animation:none}}
 .ask{margin:14px 0}.ask h2{margin:0 0 8px}.ask .hot{color:var(--gold2)}.probs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -74,7 +84,7 @@ nav button{flex:1;background:none;border:0;border-radius:12px;padding:5px;font-s
 @media(prefers-reduced-motion:reduce){.prob,.grid .svc,.btn:not(.o),.waves:before,.waves:after{animation:none}}
 </style>
 <div class="w">
-<header><a class="brand" href="#home"><img src="logo.jpg" alt="شعار صلاحكو"><span>Salah<span>Co</span><small>أمان وثقة</small></span></a><span class="hlinks"><a class="pill" id="acct" href="#client">👤 دخول</a><a class="mute" href="#welcome">⇆ البداية</a></span></header>
+<header><a class="brand" href="#home"><img src="logo.jpg" alt="شعار صلاحكو"><span>Salah<span>Co</span><small>أمان وثقة</small></span></a><span class="hlinks"><a class="hbtn" href="https://wa.me/201202028263">واتساب</a><a class="hbtn o" href="tel:01202028263">اتصل</a><a class="pill" id="acct" href="#client">👤 دخول</a><a class="mute" href="#welcome">⇆ البداية</a></span></header>
 <main id="view"></main>
 </div>
 <nav id="nav"></nav>
@@ -148,7 +158,10 @@ const PROB=[['📡','الإشارة قطعت',/دش/,1],['📺','الشاشة م
 const find=r=>services.findIndex(s=>r.test(s.name));
 const problems=()=>{const l=PROB.map((p,n)=>{const i=find(p[2]);return i<0?'':`<a class="prob" style="animation-delay:${n*.07}s" href="#s${i}-${p[3]}"><i>${p[0]}</i>${p[1]}</a>`}).join('');return l?`<div class="ask"><h2>إيه اللي <span class="hot">عطلان</span>؟</h2><div class="probs">${l}</div></div>`:''};
 const strip=()=>`<h2>شغلنا</h2><div class="strip">${[['dish','اشتراكات وقنوات',/دش/],['screen','صيانة الشاشات',/شاش/],['camera','كاميرات المراقبة',/كاميرا/],['network','الشبكات'],['electronics','الإلكترونيات']].map(([f,n,r])=>{const i=r?find(r):-1;return `<a href="${i<0?esc(wa('محتاج خدمة: '+n)):'#s'+i}"><img src="img/${f}.jpg" alt="${n}" loading="lazy"><span>${n}</span></a>`}).join('')}</div>`;
-const home=()=>`<section class="hero"><div class="pic" role="img" aria-label="فنار الإسكندرية"></div><i class="waves"></i><div class="in"><h1>أمانك واتصالك وراحتك<em>حلولها عندنا</em></h1><div class="mute">حلول تثق فيها · الإسكندرية</div></div></section><div class="quick"><a href="${esc('https://wa.me/'+WA)}"><i>💬</i>واتساب</a><a href="tel:01202028263"><i>📞</i>اتصال</a><a href="#client"><i>📋</i>طلباتي</a><a href="#areas"><i>📍</i>مناطقنا</a></div>${problems()}<h2>محتاج إيه؟</h2>${services.length?main():none(servicesError?'تعذر تحميل الخدمات. أعد تحميل الصفحة.':'جارٍ تحميل الخدمات...')}${strip()}`;
+const svcCard=(s,i)=>`<a class="svc" href="#s${i}">${icon(kind(s.name)[1])}${esc(s.name)}${s.base_price!=null?`<small>من ${esc(s.base_price)} جنيه</small>`:''}</a>`;
+function quickForm(){const d=draft||saved();
+ return `<form id="order" class="card"><label>نوع الخدمة<select id="sv"><option value="">اختر الخدمة</option>${services.map((s,i)=>`<option value="${i}"${d.service_id===s.id?' selected':''}>${esc(s.name)}</option>`).join('')}</select></label><label>وصف المشكلة (اختياري)<textarea id="de" placeholder="اكتب التفاصيل لو حابب">${esc(d.note)}</textarea></label><label>المنطقة والعنوان<input id="ad" autocomplete="street-address" placeholder="مثال: سموحة - شارع فوزي معاذ" value="${esc(d.address)}"></label><label>رقم الموبايل<input id="ph" type="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" value="${esc(d.customer_phone||profile?.phone)}"></label><label>الاسم<input id="nm" autocomplete="name" value="${esc(d.customer_name||profile?.full_name)}"></label><div id="msg" class="msg" role="alert"></div><button class="btn">أرسل الطلب</button></form>`}
+const home=()=>`<section class="lead"><h1>أمانك واتصالك وراحتك<span>حلولها عندنا</span></h1><p>دش • شاشات • كاميرات • كهرباء • سباكة<br>في الإسكندرية</p><div class="two"><button type="button" class="btn" data-a="toorder">اطلب خدمة الآن</button><a class="btn o" href="${esc('https://wa.me/'+WA)}">تواصل واتساب</a></div></section>${problems().replace('<h2>','<h2 class="title">')}<h2 class="title">محتاج إيه؟</h2>${services.length?`<div class="grid">${services.map(svcCard).join('')}</div>`:none(servicesError?'تعذر تحميل الخدمات. أعد تحميل الصفحة.':'جارٍ تحميل الخدمات...')}${strip().replace('<h2>','<h2 class="title">')}<h2 class="title">من نحن</h2><div class="card" style="text-align:center"><b>SalahCo – أمان وثقة</b><p class="mute">خدمات منزلية في الإسكندرية: دش، شاشات، كاميرات، كهرباء، سباكة، وصيانة أجهزة.</p></div><h2 class="title">اطلب خدمتك الآن</h2>${services.length?quickForm():''}<footer><b>Salah<span style="color:var(--gold)">Co</span></b><div class="mute">خدمات منزلية في الإسكندرية</div><a class="call" href="tel:01202028263">01202028263</a><a class="call" href="tel:01222625887">01222625887</a><p><a class="mute" href="#areas">📍 مناطقنا</a> · <a class="mute" href="#client">📋 طلباتي</a></p></footer>`;
 const areas=()=>`<a class="mute" href="#home">→ الرئيسية</a><h2>مناطقنا</h2><div class="chips">${['ميامي (الفرع الرئيسي)','محمد نجيب','جليم','رشدي','سموحة','قريبًا: كامب شيزار'].map(a=>`<span>${a}</span>`).join('')}</div>${contact}`;
 function category(i){const s=services[i];return `<a class="mute" href="#home">→ كل الأقسام</a><div class="card" style="text-align:center"><div class="svc" style="border:0;background:none">${icon(kind(s.name)[1])}</div><h2 style="margin:0">${esc(s.name)}</h2><p class="mute">${esc(s.description)}</p>${s.base_price!=null?`<p>يبدأ من ${esc(s.base_price)} ج.م</p>`:''}</div><h2>اختار المطلوب</h2><div class="tiles">${kind(s.name)[2].map((n,j)=>`<a class="tile" href="#s${i}-${j}"><i>${emo(n)}</i>${n}</a>`).join('')}</div>`}
 function order(i,j){const s=services[i],sub=kind(s.name)[2][j],d=draft&&draft.service_id===s.id?draft:saved();
@@ -228,7 +241,7 @@ async function render(){const mine=++seq,r=route(),m=r.match(/^s(\d+)(?:-(\d+))?
  document.body.className=h.includes('class="splash"')?'w0':'';
  const cust=r==='home'||r==='client'||r==='areas'||!!m;
  const adm=r==='admin'&&isAdmin()&&!recovery;
- $('nav').hidden=!cust&&!adm;$('nav').innerHTML=cust?[['home','🏠','الخدمات'],['client','📋','طلباتي']].map(n=>`<a href="#${n[0]}" class="${r===n[0]?'on':''}"><b>${n[1]}</b>${n[2]}</a>`).join(''):adm?[['','🏠','الرئيسية'],['orders','📋','الطلبات'],['customers','👥','العملاء'],['techs','🛠️','الفنيين'],['prices','🏷️','الخدمات']].map(n=>`<button data-a="tab" data-v="${n[0]}" class="${tab===n[0]?'on':''}"><b>${n[1]}</b>${n[2]}</button>`).join(''):''}
+ $('nav').hidden=!cust&&!adm;$('nav').innerHTML=r==='home'?`<a class="wa" href="https://wa.me/${WA}">واتساب</a><a href="tel:01202028263">اتصل</a><button type="button" class="cta" data-a="toorder">اطلب خدمة</button>`:cust?[['home','🏠','الخدمات'],['client','📋','طلباتي']].map(n=>`<a href="#${n[0]}" class="${r===n[0]?'on':''}"><b>${n[1]}</b>${n[2]}</a>`).join(''):adm?[['','🏠','الرئيسية'],['orders','📋','الطلبات'],['customers','👥','العملاء'],['techs','🛠️','الفنيين'],['prices','🏷️','الخدمات']].map(n=>`<button data-a="tab" data-v="${n[0]}" class="${tab===n[0]?'on':''}"><b>${n[1]}</b>${n[2]}</button>`).join(''):''}
 function loadServices(){return db.from('services').select('id,name,description,base_price').eq('is_active',true).order('created_at').then(({data,error})=>{services=(data||[]).sort((a,b)=>rank(a.name)-rank(b.name));servicesError=!!error;return render()})}
 async function setUser(u){if((u?.id||null)===(user?.id||null))return;user=u;profile=null;
  if(u&&!u.is_anonymous&&marked()===u.id)recovery=true;
@@ -254,7 +267,7 @@ async function submit(f){
   if(sentTo!==phone){must(await db.auth.signInWithOtp({phone:e164(phone),options:{data:{phone}}}));sentTo=phone;$('oc').hidden=false;f.querySelector('button').textContent='تأكيد الرمز';return say('أرسلنا رمزًا إلى موبايلك.')}
   const d=must(await db.auth.verifyOtp({phone:e164(phone),token:num($('oc').value),type:'sms'}));sentTo='';
   await setUser(d.user);if(draft&&route()==='client'&&draft.back)go(draft.back);return}
- if(f.id==='order'){const i=+f.dataset.i,s=services[i],note=$('de').value.trim();
+ if(f.id==='order'){const pick=f.dataset.i??$('sv').value;if(pick==='')return say('اختار نوع الخدمة.');const i=+pick,s=services[i],note=$('de').value.trim();
   const row={service_id:s.id,customer_name:$('nm').value.trim(),customer_phone:tel($('ph').value),address:$('ad').value.trim()};
   if(!row.customer_name||!row.address)return say('أكمل الاسم والعنوان.');
   if(!okPhone(row.customer_phone))return say('اكتب رقم موبايل صحيحًا.');
@@ -262,7 +275,7 @@ async function submit(f){
   if(!user&&(await external()).anonymous_users){const d=must(await db.auth.signInAnonymously({options:{data:{full_name:row.customer_name,phone:row.customer_phone}}}));await setUser(d.user)}
   if(!user){flash='سجّل الدخول لتأكيد طلبك. بياناتك محفوظة.';return go('client')}
   const sub=kind(s.name)[2][f.dataset.j];
-  const desc=note?sub+' - '+note:sub;
+  const desc=[sub,note].filter(Boolean).join(' - ')||s.name;
   must(await db.from('service_requests').insert({...row,customer_id:user.id,problem_description:desc}));
   remember({customer_name:row.customer_name,customer_phone:row.customer_phone,address:row.address});keep(null);flash='طلبك اتسجل. ابعت رسالة الواتساب عشان نأكده معاك.';go('client');location.href=waOrder({...row,problem_description:desc});return}
  if(f.id==='newt'){const body={full_name:$('tn').value.trim(),phone:tel($('tp').value),specialty:$('ts').value.trim(),email:$('te').value.trim(),password:$('tw').value};
@@ -285,6 +298,7 @@ async function action(b){const a=b.dataset.a,id=b.dataset.id;
  if(a==='filter'){filter=b.dataset.v;return render()}
  if(a==='price'||a==='toggle'){let change={is_active:!!b.dataset.v};if(a==='price'){const x=num($('bp'+id).value),n=Number(x);if(x!==''&&!(n>=0))return say('اكتب سعر صحيح.');change={base_price:x===''?null:n}}
   if(!must(await db.from('services').update(change).eq('id',id).select('id')).length)throw new Error('denied');await loadServices();return say('تم الحفظ.')}
+ if(a==='toorder'){$('order')?.scrollIntoView({behavior:'smooth'});return}
  if(a==='eye'){const i=$('pw'),show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'🙈 إخفاء كلمة المرور':'👁 إظهار كلمة المرور';return}
  if(a==='remove'||a==='restore'){if(a==='remove'&&!confirm('الفني مش هيقدر يدخل، ومهامه المفتوحة هترجع قيد الانتظار. متأكد؟'))return;
   const r=await manage({action:a,id});if(r.error)return say('تعذر تنفيذ العملية.');await render();return say('تم.')}
