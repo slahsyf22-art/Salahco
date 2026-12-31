@@ -23,6 +23,12 @@ h2{font-size:20px;margin:24px 0 10px}.mute{color:var(--mute);font-size:13px}
 input,select,textarea{width:100%;padding:12px;margin-top:8px;border-radius:13px;border:1px solid var(--line);background:#08101f}
 .pill{font-size:12px;border:1px solid var(--blue);color:#9fd0ff;border-radius:99px;padding:1px 10px;white-space:nowrap}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .msg{color:#ffd58a;font-size:13px;min-height:22px}
+.gift{display:block;text-align:center;border:2px solid var(--gold);border-radius:20px;padding:18px 14px;margin:14px 0;background:radial-gradient(circle at 50% 0,#d6b66b33,#132743 70%)}
+.gift .ico{font-size:52px;line-height:1.2;display:inline-block;animation:wiggle 2.4s ease-in-out infinite}.gift h2{margin:4px 0}.gift .big{font-size:54px;font-weight:900;color:var(--gold);line-height:1.2}
+.bar{height:10px;border-radius:9px;background:#ffffff1f;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--gold)}
+.gbtn{position:fixed;left:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:9;width:60px;height:60px;border-radius:50%;background:var(--gold);color:#0a1628;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 0 0 6px #d6b66b40;animation:wiggle 2.4s ease-in-out infinite}.gbtn[hidden]{display:none}
+@keyframes wiggle{0%,70%,100%{transform:none}76%{transform:rotate(-12deg) scale(1.1)}84%{transform:rotate(12deg) scale(1.1)}92%{transform:rotate(-6deg)}}
+@media(prefers-reduced-motion:reduce){.gbtn,.gift .ico{animation:none}}
 </style>
 </head>
 <body>
@@ -96,7 +102,7 @@ body.w0:before,body.w0:after{display:none}
 <header><a class="brand" href="#home"><img src="logo.jpg" alt="شعار صلاحكو"><span>Salah<span>Co</span><small>أمان وثقة</small></span></a><span class="hlinks"><a class="hbtn" href="https://wa.me/201202028263">واتساب</a><a class="hbtn o" href="tel:01202028263">اتصل</a><a class="pill" id="acct" href="#client">👤 دخول</a><a class="mute" href="#welcome">⇆ البداية</a></span></header>
 <main id="view"></main>
 </div>
-<nav id="nav"></nav>
+<nav id="nav"></nav><a id="gbtn" class="gbtn" href="#gift" aria-label="مفاجأة السنة الجديدة" hidden>🎁</a>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
@@ -177,7 +183,20 @@ const loadReviews=()=>db.from('reviews').select('stars,comment,name').eq('approv
 const feedbackForm=`<details class="card"><summary><b>✍️ اكتب رأيك أو ملاحظة (من غير تسجيل)</b></summary><form id="fb"><input id="fn" maxlength="30" placeholder="اسمك" aria-label="اسمك"><select id="fs" aria-label="التقييم"><option value="">اختار عدد النجوم</option>${[5,4,3,2,1].map(n=>`<option value="${n}">${'★'.repeat(n)}</option>`).join('')}</select><textarea id="fc" maxlength="300" placeholder="رأيك أو ملاحظتك" aria-label="رأيك"></textarea><p class="mute">هيظهر في الصفحة بعد موافقة الإدارة.</p><button class="btn">إرسال</button></form></details>`;
 const opinions=()=>`<h2 class="title">آراء عملائنا</h2>${reviews.map(x=>`<div class="card rev">${star(x.stars)}${x.comment?`<div>${esc(x.comment)}</div>`:''}<div class="mute">— ${esc(x.name)} · ${x.visitor?'زائر':'عميل طلب الخدمة ✅'}</div></div>`).join('')||none('لسه مفيش تقييمات. جرّب خدمتنا وكن أول من يقيّم ⭐')}<a class="btn o" href="#client">قيّم خدمتك من "طلباتي"</a>${feedbackForm}`;
 const rateForm=o=>`<form class="card rate" data-id="${o.id}"><b>قيّم الخدمة</b><select aria-label="التقييم"><option value="">اختار عدد النجوم</option>${[5,4,3,2,1].map(n=>`<option value="${n}">${'★'.repeat(n)}</option>`).join('')}</select><textarea maxlength="300" placeholder="رأيك أو أي مشكلة (اختياري)" aria-label="رأيك"></textarea><p class="mute">بعد موافقة الإدارة ممكن يظهر رأيك واسمك الأول في الصفحة.</p><button class="btn">إرسال التقييم</button></form>`;
-const home=()=>`<section class="lead"><h1>أمانك واتصالك وراحتك<span>حلولها عندنا</span></h1><p>دش • شاشات • كاميرات • كهرباء<br>في الإسكندرية</p><button type="button" class="btn" data-a="toorder">اطلب خدمة الآن</button><div class="offer"><div><b>معاينة</b>مجانية</div><div><b>150 جنيه</b>صيانة الدش والرسيفر</div></div></section><div class="card mission"><b>بيتك أمانة عندنا</b><div>مهمتنا إنك تفتح بابك وأنت مطمّن، وشغلك يخلص صح.</div><ul><li>🤝 السعر بنأكده معاك قبل التنفيذ</li><li>🛡️ ضمان مكتوب في الفاتورة</li><li>📲 تتابع طلبك خطوة بخطوة</li></ul></div>${problems().replace('<h2>','<h2 class="title">')}<h2 class="title">محتاج إيه؟</h2>${services.length?`<div class="grid">${services.map(svcCard).join('')}</div>`:none(servicesError?'تعذر تحميل الخدمات. أعد تحميل الصفحة.':'جارٍ تحميل الخدمات...')}<h2 class="title">اطلب خدمتك الآن</h2>${services.length?quickForm():''}${opinions()}<h2 class="title">من نحن</h2><div class="card" style="text-align:center"><b>SalahCo – أمان وثقة</b><p>منصة خدمات منزلية متخصصة في الإسكندرية.<br>بنوصّل بينك وبين فنيين معتمدين في الدش، الشاشات، الكاميرات، الكهرباء، وصيانة الأجهزة.</p><p>هدفنا نوفر لك خدمة سريعة وموثوقة بأسعار واضحة وضمان حقيقي.</p></div>${strip().replace('<h2>','<h2 class="title">')}<footer><b>Salah<span style="color:var(--gold)">Co</span></b><div class="mute">خدمات منزلية في الإسكندرية</div><a class="call" href="tel:01202028263">01202028263</a><a class="call" href="tel:01222625887">01222625887</a><p><a class="mute" href="#areas">📍 مناطقنا</a> · <a class="mute" href="#client">📋 طلباتي</a></p></footer>`;
+let offer=null,offerErr=false,claimed=false;
+const left=()=>Math.max(0,offer.total-offer.taken);
+const loadOffer=()=>db.rpc('offer_stats').then(({data,error})=>{offerErr=!!error;if(!error)offer=data;const r=route(),typing=r==='gift'&&[...$('view').querySelectorAll('input')].some(e=>e.value&&e.type!=='radio');if(['gift','home'].includes(r)&&!typing&&!$('view').querySelector('details[open]'))return render();gift()});
+const gift=()=>{const r=route();$('gbtn').hidden=!offer||offer.state==='ended'||!(r==='welcome'||r==='home'||r==='areas'||/^s\d+$/.test(r))};
+const counter=()=>`<div class="big">${left()}</div><div>مكان متبقي من ${offer.total}</div><div class="bar"><i style="width:${Math.min(100,offer.taken/offer.total*100)}%"></i></div><div class="mute">حجزوا: ${offer.taken} · استفادوا: ${offer.done}</div>`;
+const offerHead=()=>`<span class="ico">🎁</span><div class="mute">🎉 مفاجأة السنة الجديدة 2027 🎉</div><h2>تحديث سوفت وير الرسيفر ببلاش</h2><div>لأول 200 عميل · من 1 لـ31 يناير</div>`;
+const offerBanner=()=>!offer||offer.state==='ended'?'':`<a class="gift" href="#gift">${offerHead()}${counter()}<span class="btn">${offer.state==='soon'?'شوف المفاجأة':'احجز مكانك'}</span></a>`;
+const shareBtn='<button type="button" class="btn o" data-a="share">📤 ابعت المفاجأة لصاحبك</button>';
+function giftPage(){const back='<a class="mute" href="#home">→ الرئيسية</a>';
+ if(!offer)return back+none(offerErr?'تعذر تحميل العرض. حدّث الصفحة.':'جارٍ التحميل...');
+ if(offer.state==='ended')return back+none('عرض السنة الجديدة انتهى. تابعنا للمفاجأة الجاية.');
+ const body=claimed?'<div class="card" style="text-align:center"><h2>مبروك، مكانك اتحجز 🎉</h2><p>هنكلمك نحدد الميعاد.</p></div>':offer.state==='soon'?'<div class="card" style="text-align:center"><b>الحجز يفتح يوم 1 يناير 2027</b><p class="mute">احفظ الصفحة وارجع لنا أول يوم.</p></div>':!left()?none('الـ200 مكان خلصوا. شكرًا ليكم.'):`<form class="card" id="gift"><input id="gn" maxlength="40" placeholder="الاسم" aria-label="الاسم" autocomplete="name"><input id="gp" type="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-label="رقم الموبايل" autocomplete="tel"><input id="ga" maxlength="200" placeholder="العنوان (لو هنيجي لك)" aria-label="العنوان"><select id="gw" aria-label="مكان التحديث"><option value="home">تيجوا لي البيت</option><option value="shop">أجيلكم أنا</option></select><div id="msg" class="msg" role="alert"></div><button class="btn">🎁 احجز مكاني</button></form>`;
+ return back+`<div class="gift">${offerHead()}${counter()}</div>${body}${shareBtn}<p class="mute">الحجز من الموقع فقط، ومرة واحدة لكل رقم موبايل.</p>`}
+const home=()=>`<section class="lead"><h1>أمانك واتصالك وراحتك<span>حلولها عندنا</span></h1><p>دش • شاشات • كاميرات • كهرباء<br>في الإسكندرية</p><button type="button" class="btn" data-a="toorder">اطلب خدمة الآن</button><div class="offer"><div><b>معاينة</b>مجانية</div><div><b>150 جنيه</b>صيانة الدش والرسيفر</div></div></section>${offerBanner()}<div class="card mission"><b>بيتك أمانة عندنا</b><div>مهمتنا إنك تفتح بابك وأنت مطمّن، وشغلك يخلص صح.</div><ul><li>🤝 السعر بنأكده معاك قبل التنفيذ</li><li>🛡️ ضمان مكتوب في الفاتورة</li><li>📲 تتابع طلبك خطوة بخطوة</li></ul></div>${problems().replace('<h2>','<h2 class="title">')}<h2 class="title">محتاج إيه؟</h2>${services.length?`<div class="grid">${services.map(svcCard).join('')}</div>`:none(servicesError?'تعذر تحميل الخدمات. أعد تحميل الصفحة.':'جارٍ تحميل الخدمات...')}<h2 class="title">اطلب خدمتك الآن</h2>${services.length?quickForm():''}${opinions()}<h2 class="title">من نحن</h2><div class="card" style="text-align:center"><b>SalahCo – أمان وثقة</b><p>منصة خدمات منزلية متخصصة في الإسكندرية.<br>بنوصّل بينك وبين فنيين معتمدين في الدش، الشاشات، الكاميرات، الكهرباء، وصيانة الأجهزة.</p><p>هدفنا نوفر لك خدمة سريعة وموثوقة بأسعار واضحة وضمان حقيقي.</p></div>${strip().replace('<h2>','<h2 class="title">')}<footer><b>Salah<span style="color:var(--gold)">Co</span></b><div class="mute">خدمات منزلية في الإسكندرية</div><a class="call" href="tel:01202028263">01202028263</a><a class="call" href="tel:01222625887">01222625887</a><p><a class="mute" href="#areas">📍 مناطقنا</a> · <a class="mute" href="#client">📋 طلباتي</a></p></footer>`;
 const areas=()=>`<a class="mute" href="#home">→ الرئيسية</a><h2>مناطقنا</h2><div class="chips">${['ميامي (الفرع الرئيسي)','محمد نجيب','جليم','رشدي','سموحة','قريبًا: كامب شيزار'].map(a=>`<span>${a}</span>`).join('')}</div>${contact}`;
 function category(i){const s=services[i];return `<a class="mute" href="#home">→ كل الأقسام</a><div class="card" style="text-align:center"><div class="svc" style="border:0;background:none">${icon(kind(s.name)[1])}</div><h2 style="margin:0">${esc(s.name)}</h2><p class="mute">${esc(s.description)}</p>${s.base_price!=null?`<p>يبدأ من ${esc(s.base_price)} ج.م</p>`:''}</div><h2>اختار المطلوب</h2><div class="tiles">${kind(s.name)[2].map((n,j)=>`<a class="tile" href="#s${i}-${j}"><i>${emo(n)}</i>${n}</a>`).join('')}</div>`}
 function order(i,j){const s=services[i],sub=kind(s.name)[2][j],d=draft&&draft.service_id===s.id?draft:saved();
@@ -226,6 +245,8 @@ async function admin(){
  const who=id=>p.find(x=>x.id===id)||{};
  const rv=(await db.from('reviews').select('request_id,stars,comment,name,approved').order('created_at',{ascending:false})).data||[];
  const fbs=(await db.from('feedback').select('id,name,stars,comment,approved').order('created_at',{ascending:false})).data||[];
+ const gc=(await db.from('offer_claims').select('id,name,phone,address,place,status').order('created_at',{ascending:false})).data||[];
+ const gifts=gc.length?`<h2>🎁 عرض السنة الجديدة: ${gc.filter(x=>x.status!=='cancelled').length} حجز</h2>${gc.filter(x=>x.status!=='cancelled').map(x=>`<details class="card"><summary><b>${esc(x.name)}</b> <span class="pill">${x.status==='done'?'استفاد ✅':'مستني'}</span></summary><div class="mute">${x.place==='home'?'زيارة: '+esc(x.address):'هييجي بنفسه'}</div>${callBtn(x.phone)}${waBtn(intl(x.phone),'💬 واتساب العميل')}<button class="btn o" data-a="claim" data-id="${x.id}" data-v="${x.status==='done'?'new':'done'}">${x.status==='done'?'رجّعه مستني':'✅ اتعمل التحديث'}</button><button class="btn o" data-a="claim" data-id="${x.id}" data-v="cancelled">إلغاء الحجز</button></details>`).join('')}`:'';
  const svn=id=>sv.find(x=>x.id===id)?.name||'خدمة';
  const opts=(o,sel)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${k===sel?' selected':''}>${n}</option>`).join('');
  const free=p.filter(x=>x.role==='customer'&&!t.some(y=>y.profile_id===x.id));
@@ -255,17 +276,18 @@ ${inv?`<p>الفاتورة: ${esc(inv.amount)} ج.م · مدفوعة ${PAY[inv.p
 ${waiting.length?`<h2>⏳ مستنية تأكيد الفني (${waiting.length})</h2>${waiting.map(o=>`<div class="card wait">${info(o)}<div>👷 ${esc(who(t.find(x=>x.id===o.technician_id)?.profile_id).full_name||'بدون فني')}</div>${send(o)}</div>`).join('')}`:''}`;
  if(pages[tab])return `<h2>${pages[tab][0]} ${pages[tab][1]}</h2>${msg}${pages[tab][2]()}`;
  const todo=[['run','🚧','طلبات شغالة تتابعها'],['unpaid','💵','مهام خلصت ولسه ما اتحصلتش']].filter(x=>count(x[0]));
- return `${msg}${board()}<h2>المتابعة</h2>${todo.map(([k,i,n])=>`<button class="tile todo" data-a="go" data-v="${k}"><i>${i}</i><span>${n}</span><b>${count(k)}</b></button>`).join('')||none('✅ مفيش حاجة مستنياك.')}
+ return `${msg}${board()}${gifts}<h2>المتابعة</h2>${todo.map(([k,i,n])=>`<button class="tile todo" data-a="go" data-v="${k}"><i>${i}</i><span>${n}</span><b>${count(k)}</b></button>`).join('')||none('✅ مفيش حاجة مستنياك.')}
 ${active.length?`<h2>👷 فريقك</h2>${active.map(x=>`<div class="card row"><b>${esc(who(x.profile_id).full_name)}</b><span class="pill">${load(x.id)?load(x.id)+' مهام':'فاضي'}</span></div>`).join('')}`:''}${rv.length?`<h2>⭐ التقييمات والمشاكل</h2>${rv.map(x=>`<div class="card ${x.stars<3?'pend':''}">${star(x.stars)} <b>${esc(x.name)}</b><div>${esc(x.comment)}</div><button class="btn o" data-a="review" data-id="${x.request_id}" data-v="${x.approved?'':'1'}">${x.approved?'إخفاء من الموقع':'نشر في الموقع'}</button></div>`).join('')}`:''}${fbs.length?`<h2>✍️ ملاحظات الزوار</h2>${fbs.map(x=>`<div class="card ${x.stars<3?'pend':''}">${star(x.stars)} <b>${esc(x.name)}</b><div>${esc(x.comment)}</div><button class="btn o" data-a="fbk" data-id="${x.id}" data-v="${x.approved?'':'1'}">${x.approved?'إخفاء من الموقع':'نشر في الموقع'}</button></div>`).join('')}`:''}<div class="stats"><div><b>${l.length}</b>كل الطلبات</div><div><b>${t.filter(x=>x.is_available!==false).length}</b>فنيين</div><div><b>${v.filter(x=>x.payment_status==='paid').reduce((a,x)=>a+Number(x.amount),0)}</b>محصل ج.م</div></div><button class="btn o" data-a="refresh">🔄 تحديث</button>${out}`}
 async function render(){const mine=++seq,r=route(),m=r.match(/^s(\d+)(?:-(\d+))?$/),priv={client,tech,admin}[r];let h;
  if(recovery)h='<form class="card" id="reset"><h2>كلمة مرور جديدة</h2><input id="pw" type="password" dir="ltr" aria-label="كلمة المرور الجديدة"><div id="msg" class="msg"></div><button class="btn">حفظ</button></form>';
  else if(priv){if(!user||(user.is_anonymous&&r!=='client'))h=login(r);else if(r==='admin'&&!isAdmin())h=none('هذه الصفحة للإدارة فقط.')+out;else{if(r!==shown)$('view').innerHTML=none('جارٍ التحميل...');try{h=await priv()}catch(e){h=none(friendly(e))+out}}}
  else if(m&&services[m[1]]){const i=+m[1],j=m[2];h=j!=null&&kind(services[i].name)[2][j]?order(i,+j):category(i)}
- else h=r==='home'?home():r==='areas'?areas():welcome();
+ else h=r==='gift'?giftPage():r==='home'?home():r==='areas'?areas():welcome();
  if(mine!==seq)return;
  $('view').innerHTML=h;$('acct').textContent=user&&!user.is_anonymous?'👤 حسابي':'👤 دخول';if(r!==shown){shown=r;$('view').classList.remove('in');void $('view').offsetWidth;$('view').classList.add('in')}showProviders();if(flash){say(flash);flash=''}
  document.body.className=h.includes('class="splash"')?'w0':'';
- const cust=r==='home'||r==='client'||r==='areas'||!!m;
+ gift();
+ const cust=r==='gift'||r==='home'||r==='client'||r==='areas'||!!m;
  const adm=r==='admin'&&isAdmin()&&!recovery;
  $('nav').hidden=!cust&&!adm;$('nav').innerHTML=r==='home'?`<a class="wa" href="https://wa.me/${WA}">واتساب</a><a href="tel:01202028263">اتصل</a><button type="button" class="cta" data-a="toorder">اطلب خدمة</button>`:cust?[['home','🏠','الخدمات'],['client','📋','طلباتي']].map(n=>`<a href="#${n[0]}" class="${r===n[0]?'on':''}"><b>${n[1]}</b>${n[2]}</a>`).join(''):adm?[['','🏠','الرئيسية'],['orders','📋','الطلبات'],['customers','👥','العملاء'],['techs','🛠️','الفنيين'],['prices','🏷️','الخدمات']].map(n=>`<button data-a="tab" data-v="${n[0]}" class="${tab===n[0]?'on':''}"><b>${n[1]}</b>${n[2]}</button>`).join(''):''}
 function loadServices(){return db.from('services').select('id,name,description,base_price').eq('is_active',true).order('created_at').then(({data,error})=>{services=(data||[]).sort((a,b)=>rank(a.name)-rank(b.name));servicesError=!!error;return render()})}
@@ -307,6 +329,11 @@ async function submit(f){
  if(f.classList.contains('rate')){const stars=Number(f.querySelector('select').value);if(!stars)return say('اختار عدد النجوم.');
   const name=String(profile?.full_name||saved().customer_name||'عميل').trim().split(/\s+/)[0].slice(0,30);
   must(await db.from('reviews').insert({request_id:f.dataset.id,stars,comment:f.querySelector('textarea').value.trim()||null,name}));await render();return say('شكرًا، وصلنا تقييمك.')}
+ if(f.id==='gift'){const p_name=$('gn').value.trim(),p_phone=num($('gp').value).replace(/^\+?2(?=01)/,''),p_address=$('ga').value.trim(),p_place=$('gw').value;
+  if(p_name.length<2)return say('اكتب اسمك.');if(!/^01[0125]\d{8}$/.test(p_phone))return say('اكتب رقم موبايل صحيح.');if(p_place==='home'&&!p_address)return say('اكتب العنوان.');
+  const r=await db.rpc('offer_claim',{p_name,p_phone,p_address,p_place});if(r.error)return say('تعذر الحجز. حاول تاني.');
+  if(r.data==='ok'){claimed=true;await loadOffer();return render()}
+  return say({already:'الرقم ده حاجز قبل كده.',full:'الأماكن خلصت.',soon:'الحجز يفتح يوم 1 يناير.',ended:'العرض انتهى.'}[r.data]||'تعذر الحجز.')}
  if(f.id==='fb'){const name=$('fn').value.trim(),stars=Number($('fs').value),comment=$('fc').value.trim();const note=t=>{let m=f.querySelector('.msg');if(!m){m=document.createElement('div');m.className='msg';f.append(m)}m.textContent=t};
   if(!name||!stars||!comment)return note('اكتب اسمك ورأيك واختار النجوم.');
   const r=await db.from('feedback').insert({name,stars,comment});if(r.error)return note('تعذر الإرسال. حاول تاني.');f.reset();return note('شكرًا، رأيك وصل للإدارة.')}
@@ -324,6 +351,8 @@ async function action(b){const a=b.dataset.a,id=b.dataset.id;
   if(!(await external())[p])return say('الدخول بحساب '+label+' لم يُفعَّل بعد. استخدم الإيميل حاليًا.');
   store('ret',route());must(await db.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}}));return}
  if(a==='phone'){if(!(await external()).phone)return say('الدخول برقم الموبايل لم يُفعَّل بعد. استخدم الإيميل حاليًا.');$('otp').hidden=false;$('op').focus();return}
+ if(a==='share'){const url=location.origin+location.pathname+'#gift',text='🎁 مفاجأة السنة الجديدة من صلاحكو: تحديث سوفت وير الرسيفر ببلاش لأول 200 عميل في يناير';if(navigator.share)return navigator.share({text,url}).catch(()=>{});window.open('https://wa.me/?text='+encodeURIComponent(text+'\n'+url),'_blank');return}
+ if(a==='claim'){if(b.dataset.v==='cancelled'&&!confirm('تلغي الحجز ده؟'))return;if(!must(await db.from('offer_claims').update({status:b.dataset.v}).eq('id',id).select('id')).length)throw new Error('denied');await loadOffer();await render();return say('تم الحفظ.')}
  if(a==='sw'){signup=!signup;return render()}
  if(a==='tab'){tab=b.dataset.v;scrollTo(0,0);return render()}
  if(a==='go'){tab='orders';filter=b.dataset.v;return render()}
@@ -354,12 +383,13 @@ document.addEventListener('submit',e=>{e.preventDefault();run(e.target.querySele
 let taps=0;
 document.addEventListener('click',e=>{if(e.target.matches('header img,#slogo')){e.preventDefault();if(++taps>=5){taps=0;location.hash='admin'}return}
  const b=e.target.closest('[data-a]');if(b)run(b,()=>action(b))});
-addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{render();scrollTo(0,0);if(route()==='gift')loadOffer()});
 db.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;render()}setUser(s?.user||null)},0));
 if(oauthError){flash='لم يكتمل الدخول. حاول مرة أخرى.';location.hash='client'}
 render();
 loadServices();
 loadReviews();
+loadOffer();
 const busy=()=>{const v=$('view');return document.hidden||recovery||!user||!['client','tech','admin'].includes(route())||v.querySelector('details[open]')||v.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select')||[...v.querySelectorAll('input,textarea')].some(e=>e.value!==e.defaultValue)||[...v.querySelectorAll('select')].some(e=>[...e.options].some((o,i)=>o.selected!==o.defaultSelected&&!(i===0&&![...e.options].some(x=>x.defaultSelected))))};
 setInterval(()=>{if(!busy())render()},20000);
 })();
