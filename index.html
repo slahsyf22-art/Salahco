@@ -407,9 +407,9 @@ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;btn.hidden=false});
 addEventListener('appinstalled',()=>{btn.hidden=true});
-if(ios)btn.hidden=false;
+btn.hidden=false;
 btn.addEventListener('click',async()=>{if(ev){const e=ev;ev=null;btn.hidden=true;e.prompt();return}
-alert('على الآيفون: افتح الموقع في Safari، اضغط زر المشاركة، ثم "إضافة إلى الشاشة الرئيسية".')});
+alert(ios?'على الآيفون: افتح الموقع في Safari، اضغط زر المشاركة، ثم "إضافة إلى الشاشة الرئيسية".':'على الأندرويد: افتح الموقع في Chrome، اضغط ⋮ فوق، ثم "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".')});
 })();
 </script>
 </body>
