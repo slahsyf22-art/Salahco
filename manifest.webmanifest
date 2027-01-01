@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "صلاحكو SalahCo",
+  "short_name": "صلاحكو",
+  "description": "صيانة دش ورسيفر وشاشات وكاميرات وكهرباء في الإسكندرية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a1628",
+  "theme_color": "#0a1628",
+  "icons": [
+    {"src": "img/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "img/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

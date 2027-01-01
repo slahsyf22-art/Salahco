@@ -30,6 +30,11 @@ input,select,textarea{width:100%;padding:12px;margin-top:8px;border-radius:13px;
 @keyframes wiggle{0%,70%,100%{transform:none}76%{transform:rotate(-12deg) scale(1.1)}84%{transform:rotate(12deg) scale(1.1)}92%{transform:rotate(-6deg)}}
 @media(prefers-reduced-motion:reduce){.gbtn,.gift .ico{animation:none}}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a1628">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="صلاحكو">
 </head>
 <body>
 <style>
@@ -392,6 +397,19 @@ loadReviews();
 loadOffer();
 const busy=()=>{const v=$('view');return document.hidden||recovery||!user||!['client','tech','admin'].includes(route())||v.querySelector('details[open]')||v.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select')||[...v.querySelectorAll('input,textarea')].some(e=>e.value!==e.defaultValue)||[...v.querySelectorAll('select')].some(e=>[...e.options].some((o,i)=>o.selected!==o.defaultSelected&&!(i===0&&![...e.options].some(x=>x.defaultSelected))))};
 setInterval(()=>{if(!busy())render()},20000);
+})();
+</script>
+<button id="install" hidden style="position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:9;border:0;border-radius:99px;padding:8px 16px;font-weight:900;background:#f5c518;color:#0a1628">📲 ثبّت التطبيق</button>
+<script>
+(()=>{const btn=document.getElementById('install');let ev=null;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;btn.hidden=false});
+addEventListener('appinstalled',()=>{btn.hidden=true});
+if(ios)btn.hidden=false;
+btn.addEventListener('click',async()=>{if(ev){const e=ev;ev=null;btn.hidden=true;e.prompt();return}
+alert('على الآيفون: افتح الموقع في Safari، اضغط زر المشاركة، ثم "إضافة إلى الشاشة الرئيسية".')});
 })();
 </script>
 </body>
